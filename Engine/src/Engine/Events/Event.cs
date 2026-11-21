@@ -1,4 +1,4 @@
-﻿namespace Engine;
+﻿namespace Engine.Events;
 
 // events are blocking for now, they get dispatched and handled immediately
 public enum EventType
@@ -14,12 +14,14 @@ public enum EventType
 public enum EventCategory
 {
     None = 0,
-    Application     = 1 << 0,
-    Input           = 1 << 1,
-    Keyboard        = 1 << 2,
-    Mouse           = 1 << 3,
-    MouseButton     = 1 << 4
+    Application = 1 << 0,
+    Input = 1 << 1,
+    Keyboard = 1 << 2,
+    Mouse = 1 << 3,
+    MouseButton = 1 << 4
 }
+
+public delegate void EventCallbackFn(Event e);
 
 public abstract class Event
 {
@@ -36,7 +38,6 @@ public abstract class Event
 
 public readonly struct EventDispatcher(Event e)
 {
-    // returns true if the event was a T (handler result goes into e.Handled)
     public bool Dispatch<T>(Func<T, bool> func) where T : Event
     {
         if (e is not T typed) return false;

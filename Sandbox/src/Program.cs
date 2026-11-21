@@ -1,3 +1,8 @@
-﻿var app = new Sandbox();
+﻿using Engine;
+
+using var app = new Sandbox();
 app.Run();
-app.Dispose();
+
+class Sandbox : Application
+{
+}

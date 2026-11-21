@@ -1,6 +1,4 @@
-﻿using Engine;
-
-namespace Hazel.Events;
+﻿namespace Engine.Events;
 
 public class MouseMovedEvent(float x, float y) : Event
 {

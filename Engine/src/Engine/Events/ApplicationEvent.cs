@@ -1,4 +1,4 @@
-﻿namespace Engine;
+﻿namespace Engine.Events;
 
 public class WindowResizeEvent(uint width, uint height) : Event
 {
@@ -16,8 +16,6 @@ public class WindowCloseEvent : Event
     public override EventType Type => EventType.WindowClose;
     public override EventCategory Category => EventCategory.Application;
 }
-
-// These 3 should prob not be events because its used almost always
 
 public class AppTickEvent : Event
 {
