@@ -6,5 +6,13 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
+	
+  <ItemGroup>
+	<PackageReference Include="Ahwoo.Brutal.Vulkan" Version="2026.10.2" />
+	<PackageReference Include="Ahwoo.Brutal.Vulkan.Abstractions" Version="2026.10.2" />
+	<PackageReference Include="Ahwoo.Brutal.Glfw" Version="2026.10.4" />
+	<PackageReference Include="Ahwoo.Brutal.Core" Version="2026.10.1" />
+	<PackageReference Include="Ahwoo.Brutal.Numerics" Version="2026.10.1" />
+  </ItemGroup>
 
 </Project>
