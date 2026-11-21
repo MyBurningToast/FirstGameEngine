@@ -3,7 +3,7 @@ public class Application : IDisposable
 {
     public virtual void Run()
     {
-        while (true) { }
+        //while (true) { }
     }
 
     public virtual void Dispose() { }
