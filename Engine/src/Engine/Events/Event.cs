@@ -31,7 +31,7 @@ public abstract class Event
 
     public string Name => Type.ToString();
 
-    public bool IsInCategory(EventCategory category) => (Category & category) != 0;
+    public bool IsInCategory(EventCategory category) => Category.HasFlag(category);
 
     public override string ToString() => Name;
 }
