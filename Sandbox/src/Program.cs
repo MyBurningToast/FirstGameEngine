@@ -3,6 +3,10 @@
 using var app = new Sandbox();
 app.Run();
 
-class Sandbox : Application
+public class Sandbox : Application
 {
+    public override void Run()
+    {
+        base.Run();
+    }
 }

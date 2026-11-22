@@ -11,14 +11,14 @@ public sealed class Window : IDisposable
 {
     public GlfwWindow Native { get; }
 
-    // throws if not set before the first event fires
-    public EventCallbackFn EventCallback { get; set; } = null!;
+    private readonly EventCallbackFn _eventCallback;
 
     public int Width => Native.Width;
     public int Height => Native.Height;
 
-    public Window(WindowProps? props = null)
+    public Window(EventCallbackFn eventCallback, WindowProps? props = null)
     {
+        _eventCallback = eventCallback;
         props ??= new WindowProps();
         Log.Core.Info($"Creating window {props.Title} ({props.Width}, {props.Height})");
 
@@ -30,10 +30,10 @@ public sealed class Window : IDisposable
             Size = new int2(props.Width, props.Height)
         });
 
-        Native.OnSize += (_, size) => EventCallback(new WindowResizeEvent((uint)size.X, (uint)size.Y));
-        Native.OnClose += _ => EventCallback(new WindowCloseEvent());
+        Native.OnSize += (_, size) => _eventCallback(new WindowResizeEvent((uint)size.X, (uint)size.Y));
+        Native.OnClose += _ => _eventCallback(new WindowCloseEvent());
 
-        Native.OnKey += (_, key, _, action, _) => EventCallback(action switch
+        Native.OnKey += (_, key, _, action, _) => _eventCallback(action switch
         {
             GlfwKeyAction.Press => new KeyPressedEvent((int)key, 0),
             GlfwKeyAction.Release => new KeyReleasedEvent((int)key),
@@ -41,15 +41,15 @@ public sealed class Window : IDisposable
             _ => throw new ArgumentOutOfRangeException(nameof(action))
         });
 
-        Native.OnMouseButton += (_, button, action, _) => EventCallback(action switch
+        Native.OnMouseButton += (_, button, action, _) => _eventCallback(action switch
         {
             GlfwButtonAction.Press => new MouseButtonPressedEvent((int)button),
             GlfwButtonAction.Release => new MouseButtonReleasedEvent((int)button),
             _ => throw new ArgumentOutOfRangeException(nameof(action))
         });
 
-        Native.OnScroll += (_, offset) => EventCallback(new MouseScrolledEvent((float)offset.X, (float)offset.Y));
-        Native.OnCursorPos += (_, pos) => EventCallback(new MouseMovedEvent((float)pos.X, (float)pos.Y));
+        Native.OnScroll += (_, offset) => _eventCallback(new MouseScrolledEvent((float)offset.X, (float)offset.Y));
+        Native.OnCursorPos += (_, pos) => _eventCallback(new MouseMovedEvent((float)pos.X, (float)pos.Y));
     }
 
     public void OnUpdate() => Glfw.PollEvents();
