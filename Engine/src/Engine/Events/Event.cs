@@ -27,7 +27,7 @@ public abstract class Event
 {
     public abstract EventType Type { get; }
     public abstract EventCategory Category { get; }
-    public bool Handled { get; internal set; }
+    public bool Handled { get; set; }
 
     public string Name => Type.ToString();
 

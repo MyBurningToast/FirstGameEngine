@@ -8,6 +8,10 @@ public class Application : IDisposable
     private readonly Window _window;
     private bool _running = true;
 
+    private readonly LayerStack _layerStack = new();
+    public void PushLayer(Layer layer) => _layerStack.PushLayer(layer);
+    public void PushOverlay(Layer layer) => _layerStack.PushOverlay(layer);
+
     public Application()
     {
         Log.Init(showSource:true);
@@ -32,6 +36,13 @@ public class Application : IDisposable
     {
         new EventDispatcher(e).Dispatch<WindowCloseEvent>(OnWindowClose);
         Log.Core.Trace(e.ToString());
+
+        var layers = _layerStack.Layers;
+        for (int i = layers.Count - 1; i >= 0; i--)
+        {
+            layers[i].OnEvent(e);
+            if (e.Handled) break;
+        }
     }
 
     private bool OnWindowClose(WindowCloseEvent e)
@@ -43,6 +54,10 @@ public class Application : IDisposable
     public virtual void Run()
     {
         while (_running)
+        {
+            foreach (var layer in _layerStack.Layers)
+                layer.OnUpdate();
             _window.OnUpdate();
+        }      
     }
 }
