@@ -39,7 +39,7 @@ public class Application : IDisposable
         Log.Core.Trace(e.ToString());
 
         var layers = _layerStack.Layers;
-        for (int i = layers.Count - 1; i >= 0; i--)
+        for (var i = layers.Count - 1; i >= 0; i--)
         {
             layers[i].OnEvent(e);
             if (e.Handled) break;
