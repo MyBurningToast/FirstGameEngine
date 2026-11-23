@@ -15,6 +15,7 @@
 	<PackageReference Include="Ahwoo.Brutal.Core" Version="*" />
 	<PackageReference Include="Ahwoo.Brutal.Numerics" Version="*" />
 	<PackageReference Include="Ahwoo.Brutal.ImGui" Version="*" />
+	<PackageReference Include="Ahwoo.Brutal.ImGui.Backends" Version="*" />
 
   </ItemGroup>
 

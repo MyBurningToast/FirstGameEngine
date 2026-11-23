@@ -1,10 +1,17 @@
 ﻿using Brutal.GlfwApi;
+using Brutal.VulkanApi;
 using Engine.Events;
+using Engine.Renderer;
 
 namespace Engine;
 
 public class Application : IDisposable
 {
+    public static Application Instance { get; private set; } = null!;
+
+    public Window Window => _window;
+    public VulkanContext Renderer { get; }
+
     private readonly Window _window;
     private bool _running = true;
 
@@ -14,29 +21,41 @@ public class Application : IDisposable
 
     public Application()
     {
-        Glfw.ErrorCallback += (code, description) => Log.Core.Error($"GLFW Error ({code}): {description}");
-        Log.Init(showSource:true);
+        Instance = this;
+        Log.Init(showSource: false);
 
+        // Must be set before Init so init failures get logged
+        Glfw.ErrorCallback += (code, description) => Log.Core.Error($"GLFW Error ({code}): {description}");
         if (!Glfw.Init())
         {
             var code = Glfw.GetError(out var message);
             throw new InvalidOperationException($"Could not initialize GLFW: {code}, {message}");
         }
 
+        // GLFW cant find BRUTALS vulkan loader by itself. touching it first loads it
+        _ = Vulkan.GetInstanceProcAddr;
+
         _window = new Window(OnEvent);
+        Renderer = new VulkanContext(_window.Native);
+
+        // Added first so its always the last overlay that draws on top of everything
+        PushOverlay(new ImGuiLayer());
     }
 
     public virtual void Dispose()
     {
+        _layerStack.Clear();
+        Renderer.Dispose();
         _window.Dispose();
         Glfw.Terminate();
+
         GC.SuppressFinalize(this);
     }
 
     private void OnEvent(Event e)
     {
         new EventDispatcher(e).Dispatch<WindowCloseEvent>(OnWindowClose);
-        Log.Core.Trace(e.ToString());
+        //Log.Core.Trace(e.ToString());
 
         var layers = _layerStack.Layers;
         for (var i = layers.Count - 1; i >= 0; i--)
@@ -56,9 +75,15 @@ public class Application : IDisposable
     {
         while (_running)
         {
+            _window.OnUpdate(); // poll events
+
+            if (!Renderer.BeginFrame()) // skip frame if swapchain being rebuilt
+                continue;
+
             foreach (var layer in _layerStack.Layers)
                 layer.OnUpdate();
-            _window.OnUpdate();
+
+            Renderer.EndFrame();
         }      
     }
 }

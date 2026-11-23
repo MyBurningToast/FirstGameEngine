@@ -20,7 +20,6 @@ public sealed class Window : IDisposable
     {
         _eventCallback = eventCallback;
         props ??= new WindowProps();
-        Log.Core.Info($"Creating window {props.Title} ({props.Width}, {props.Height})");
 
         Glfw.WindowHint(GlfwWindowHint.ClientApi, Glfw.Constants.GLFW_NO_API);
 
@@ -29,6 +28,8 @@ public sealed class Window : IDisposable
             Title = props.Title,
             Size = new int2(props.Width, props.Height)
         });
+
+        Log.Core.Info($"Window created: {Native.Title} ({Native.Width}, {Native.Height})");
 
         Native.OnSize += (_, size) => _eventCallback(new WindowResizeEvent((uint)size.X, (uint)size.Y));
         Native.OnClose += _ => _eventCallback(new WindowCloseEvent());
