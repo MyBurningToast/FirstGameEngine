@@ -5,8 +5,8 @@ namespace Engine;
 
 public class Application : IDisposable
 {
-    private readonly Window window;
-    private bool running = true;
+    private readonly Window _window;
+    private bool _running = true;
 
     public Application()
     {
@@ -19,12 +19,12 @@ public class Application : IDisposable
         }
         Glfw.ErrorCallback += (code, description) => Log.Core.Error($"GLFW Error ({code}): {description}");
 
-        window = new Window(OnEvent);
+        _window = new Window(OnEvent);
     }
 
     public virtual void Dispose()
     {
-        window.Dispose();
+        _window.Dispose();
         Glfw.Terminate();
     }
 
@@ -36,13 +36,13 @@ public class Application : IDisposable
 
     private bool OnWindowClose(WindowCloseEvent e)
     {
-        running = false;
+        _running = false;
         return true;
     }
 
     public virtual void Run()
     {
-        while (running)
-            window.OnUpdate();
+        while (_running)
+            _window.OnUpdate();
     }
 }
