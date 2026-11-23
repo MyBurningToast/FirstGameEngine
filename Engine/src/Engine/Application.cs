@@ -10,7 +10,7 @@ public class Application : IDisposable
 
     public Application()
     {
-        Log.Init();
+        Log.Init(showSource:true);
 
         if (!Glfw.Init())
         {

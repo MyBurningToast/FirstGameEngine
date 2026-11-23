@@ -1,33 +1,108 @@
 ﻿using System.Runtime.CompilerServices;
-using Brutal.Logging;
-using Microsoft.Extensions.Logging;
 
 namespace Engine;
 
+public enum LogLevel
+{
+    Trace = 0,
+    Debug = 1,
+    Info = 2,
+    Warn = 3,
+    Error = 4,
+    None = 5
+}
+
 public sealed class Logger
 {
-    readonly LogCategory category;
+    private readonly string _category;
 
-    internal Logger(LogCategory category) => this.category = category;
+    internal Logger(string category) => _category = category;
 
-    // caller info is forwarded so logs go to call site and not this file
-    public void Trace(string msg, [CallerMemberName] string member = "", [CallerFilePath] string file = "", [CallerLineNumber] int line = 0) => category.Trace(msg, member, file, line);
-    public void Info(string msg, [CallerMemberName] string member = "", [CallerFilePath] string file = "", [CallerLineNumber] int line = 0) => category.Info(msg, member, file, line);
-    public void Warn(string msg, [CallerMemberName] string member = "", [CallerFilePath] string file = "", [CallerLineNumber] int line = 0) => category.Warning(msg, member, file, line);
-    public void Error(string msg, [CallerMemberName] string member = "", [CallerFilePath] string file = "", [CallerLineNumber] int line = 0) => category.Error(msg, member, file, line);
+    public void Trace(
+        string msg,
+        [CallerMemberName] string member = "",
+        [CallerFilePath] string file = "",
+        [CallerLineNumber] int line = 0)
+        => Log.Write(LogLevel.Trace, _category, msg, member, file, line);
+
+    public void Debug(
+        string msg,
+        [CallerMemberName] string member = "",
+        [CallerFilePath] string file = "",
+        [CallerLineNumber] int line = 0)
+        => Log.Write(LogLevel.Debug, _category, msg, member, file, line);
+
+    public void Info(
+        string msg,
+        [CallerMemberName] string member = "",
+        [CallerFilePath] string file = "",
+        [CallerLineNumber] int line = 0)
+        => Log.Write(LogLevel.Info, _category, msg, member, file, line);
+
+    public void Warn(
+        string msg,
+        [CallerMemberName] string member = "",
+        [CallerFilePath] string file = "",
+        [CallerLineNumber] int line = 0)
+        => Log.Write(LogLevel.Warn, _category, msg, member, file, line);
+
+    public void Error(
+        string msg,
+        [CallerMemberName] string member = "",
+        [CallerFilePath] string file = "",
+        [CallerLineNumber] int line = 0)
+        => Log.Write(LogLevel.Error, _category, msg, member, file, line);
 }
 
 public static class Log
 {
-    internal static readonly Logger Core = new(LogCategory.Make("ENGINE"));
-    public static readonly Logger Client = new(LogCategory.Make("APP"));
+    private static readonly Lock _lock = new();
+    private static LogLevel _minLevel;
+    private static bool _showSource;
 
-    internal static void Init()
+    internal static readonly Logger Core = new("ENGINE");
+    public static readonly Logger Client = new("APP");
+
+    internal static void Init(LogLevel minLevel = LogLevel.Trace, bool showSource = true)
     {
-        LogSystem.Initialize(builder =>
+        _minLevel = minLevel;
+        _showSource = showSource;
+    }
+
+    internal static void Write(LogLevel level, string category, string msg, string member, string file, int line)
+    {
+        // None is only a min level, not a message level
+        if (level == LogLevel.None) throw new ArgumentOutOfRangeException(nameof(level));
+        if (level < _minLevel) return;
+
+        var timestamp = DateTime.Now.ToString("HH:mm:ss.fff");
+        var fileName = Path.GetFileName(file);
+        var levelTag = level switch
         {
-            builder.SetMinimumLevel(LogLevel.Trace);
-            builder.AddConsole();
-        });
+            LogLevel.Trace => "TRC",
+            LogLevel.Debug => "DBG",
+            LogLevel.Info => "INF",
+            LogLevel.Warn => "WRN",
+            LogLevel.Error => "ERR",
+            _ => throw new ArgumentOutOfRangeException(nameof(level))
+        };
+
+        lock (_lock)
+        {
+            var prevColor = Console.ForegroundColor;
+            Console.ForegroundColor = level switch
+            {
+                LogLevel.Trace => ConsoleColor.DarkGray,
+                LogLevel.Debug => ConsoleColor.Cyan,
+                LogLevel.Info => ConsoleColor.Gray,
+                LogLevel.Warn => ConsoleColor.Yellow,
+                LogLevel.Error => ConsoleColor.Red,
+                _ => throw new ArgumentOutOfRangeException(nameof(level))
+            };
+
+            var source = _showSource ? $" ({fileName}:{line} -> {member})" : "";
+            Console.WriteLine($"[{timestamp}] [{levelTag}] [{category}] {msg}{source}");
+            Console.ForegroundColor = prevColor;
+        }
     }
 }
