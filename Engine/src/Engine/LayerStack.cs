@@ -17,7 +17,7 @@ public class LayerStack
         _layers.RemoveAt(i);
         _layerInsert--;
     }
-    public void PaperOverlay(Layer overlay)
+    public void PopOverlay(Layer overlay)
     {
         var i = _layers.IndexOf(overlay);
         if (i < _layerInsert)

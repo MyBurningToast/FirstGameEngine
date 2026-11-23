@@ -30,6 +30,7 @@ public class Application : IDisposable
     {
         _window.Dispose();
         Glfw.Terminate();
+        GC.SuppressFinalize(this);
     }
 
     private void OnEvent(Event e)
