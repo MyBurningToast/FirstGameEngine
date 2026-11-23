@@ -14,6 +14,7 @@ public class Application : IDisposable
 
     public Application()
     {
+        Glfw.ErrorCallback += (code, description) => Log.Core.Error($"GLFW Error ({code}): {description}");
         Log.Init(showSource:true);
 
         if (!Glfw.Init())
@@ -21,7 +22,6 @@ public class Application : IDisposable
             var code = Glfw.GetError(out var message);
             throw new InvalidOperationException($"Could not initialize GLFW: {code}, {message}");
         }
-        Glfw.ErrorCallback += (code, description) => Log.Core.Error($"GLFW Error ({code}): {description}");
 
         _window = new Window(OnEvent);
     }
