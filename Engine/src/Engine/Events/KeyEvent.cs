@@ -22,3 +22,9 @@ public class KeyReleasedEvent(int keyCode) : KeyEvent(keyCode)
 
     public override string ToString() => $"KeyReleasedEvent: {KeyCode}";
 }
+public class KeyTypedEvent(int keyCode) : KeyEvent(keyCode)
+{
+    public override EventType Type => EventType.KeyTyped;
+
+    public override string ToString() => $"KeyTypedEvent: {KeyCode}";
+}

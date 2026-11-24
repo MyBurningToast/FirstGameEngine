@@ -19,6 +19,8 @@ public class Sandbox : Application
 public class ExampleLayer : Layer
 {
     public ExampleLayer() : base("Example") { }
-    //public override void OnUpdate() => Log.Client.Info("layer updated");
-    //public override void OnEvent(Event e) => Log.Client.Trace(e.ToString());
+    public override void OnUpdate()
+    {
+        if (Input.IsKeyPressed(KeyCode.Tab)) Log.Client.Info("Tab is held");
+    }
 }

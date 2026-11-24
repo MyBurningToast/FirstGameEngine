@@ -42,6 +42,8 @@ public sealed class Window : IDisposable
             _ => throw new ArgumentOutOfRangeException(nameof(action))
         });
 
+        Native.OnChar += (_, codepoint) => _eventCallback(new KeyTypedEvent((int)codepoint));
+
         Native.OnMouseButton += (_, button, action, _) => _eventCallback(action switch
         {
             GlfwButtonAction.Press => new MouseButtonPressedEvent((int)button),
