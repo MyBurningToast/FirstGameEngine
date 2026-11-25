@@ -2,12 +2,14 @@
 using Brutal.VulkanApi;
 using Engine.Events;
 using Engine.Renderer;
+using System.Diagnostics;
 
 namespace Engine;
 
 public class Application : IDisposable
 {
     public static Application Instance { get; private set; } = null!;
+    private readonly Stopwatch _startup = Stopwatch.StartNew();
 
     public Window Window => _window;
     public VulkanContext Renderer { get; }
@@ -23,6 +25,7 @@ public class Application : IDisposable
     {
         Instance = this;
         Log.Init(showSource: false);
+        Log.Core.Info("Application starting...");
 
         // Must be set before Init so init failures get logged
         Glfw.ErrorCallback += (code, description) => Log.Core.Error($"GLFW Error ({code}): {description}");
@@ -43,16 +46,6 @@ public class Application : IDisposable
         PushOverlay(new ImGuiLayer());
     }
 
-    public virtual void Dispose()
-    {
-        _layerStack.Clear();
-        Renderer.Dispose();
-        _window.Dispose();
-        Glfw.Terminate();
-
-        GC.SuppressFinalize(this);
-    }
-
     private void OnEvent(Event e)
     {
         new EventDispatcher(e).Dispatch<WindowCloseEvent>(OnWindowClose);
@@ -66,14 +59,9 @@ public class Application : IDisposable
         }
     }
 
-    private bool OnWindowClose(WindowCloseEvent e)
-    {
-        _running = false;
-        return true;
-    }
-
     public virtual void Run()
     {
+        Log.Core.Info($"Startup took {_startup.ElapsedMilliseconds} ms");
         while (_running)
         {
             _window.OnUpdate(); // poll events
@@ -85,6 +73,32 @@ public class Application : IDisposable
                 layer.OnUpdate();
 
             Renderer.EndFrame();
-        }      
+        }
+    }
+
+    private bool OnWindowClose(WindowCloseEvent e)
+    {
+        Shutdown();
+        return true;
+    }
+
+    public void Shutdown()
+    {
+        Log.Core.Info("Shutdown requested");
+        _running = false;
+    }
+
+    public virtual void Dispose()
+    {
+        Log.Core.Info("Shutting down...");
+        var sw = Stopwatch.StartNew();
+
+        _layerStack.Clear();
+        Renderer.Dispose();
+        _window.Dispose();
+        Glfw.Terminate();
+
+        Log.Core.Info($"Shutdown took {sw.ElapsedMilliseconds} ms");
+        GC.SuppressFinalize(this);
     }
 }

@@ -1,5 +1,4 @@
 ﻿using Brutal.Numerics;
-using Brutal.ShaderCApi;
 using Brutal.VulkanApi;
 using Engine;
 using Engine.Renderer;
@@ -54,7 +53,7 @@ public class ExampleLayer : Layer
 
     public override void OnUpdate()
     {
-        if (Input.IsKeyPressed(KeyCode.Escape)) Environment.Exit(0);
+        if (Input.IsKeyPressed(KeyCode.Escape)) Application.Instance.Shutdown();
 
         var cb = Application.Instance.Renderer.CurrentCommandBuffer;
         _pipeline.Bind(cb);
