@@ -45,10 +45,10 @@ public sealed unsafe class VulkanContext : IDisposable
         _window = window;
 
         _instance = CreateInstance();
-        Log.Core.Info("Vulkan instance created");
+        Log.Core.Debug("Vulkan instance created");
 
         _surface = CreateSurface(_instance, window);
-        Log.Core.Info("Vulkan surface created");
+        Log.Core.Debug("Vulkan surface created");
 
         var physicalDevice = SelectPhysicalDevice(_instance, _surface);
         _physicalDevice = physicalDevice.Device;
@@ -58,20 +58,20 @@ public sealed unsafe class VulkanContext : IDisposable
         var logicalDevice = CreateLogicalDevice(_physicalDevice, _queueFamily);
         Device = logicalDevice.Device;
         GraphicsQueue = logicalDevice.GraphicsQueue;
-        Log.Core.Info("Vulkan logical device created");
+        Log.Core.Debug("Vulkan logical device created");
 
         var commandResources = CreateCommandResources(Device, _queueFamily);
         _commandPool = commandResources.CommandPool;
         CurrentCommandBuffer = commandResources.CommandBuffer;
-        Log.Core.Info("Vulkan command resources created");
+        Log.Core.Debug("Vulkan command resources created");
 
         var syncObjects = CreateSyncObjects(Device);
         _imageAvailable = syncObjects.ImageAvailable;
         _frameFence = syncObjects.FrameFence;
-        Log.Core.Info("Vulkan synchronisation objects created");
+        Log.Core.Debug("Vulkan synchronisation objects created");
 
         CreateSwapchain(VkSwapchainKHR.NullHandle);
-        Log.Core.Info("Vulkan swapchain created");
+        Log.Core.Debug("Vulkan swapchain created");
 
         Log.Core.Info($"Vulkan context ready ({_extent.Width}x{_extent.Height}, {_images.Length} images)");
     }
