@@ -71,7 +71,7 @@ public class Application : IDisposable
             var timestep = new Timestep((float)Stopwatch.GetElapsedTime(lastFrame, now).TotalSeconds);
             lastFrame = now;
 
-            if (!Renderer.BeginFrame()) // skip frame if swapchain being rebuilt
+            if (!Renderer.BeginFrame())
                 continue;
 
             foreach (var layer in _layerStack.Layers)

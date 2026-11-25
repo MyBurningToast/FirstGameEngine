@@ -1,6 +1,7 @@
 ﻿using Brutal.Numerics;
 using Brutal.VulkanApi;
 using Engine;
+using Engine.Events;
 using Engine.Renderer;
 
 using var app = new Sandbox();
@@ -10,11 +11,11 @@ public class Sandbox : Application
 {
     public Sandbox()
     {
-        PushLayer(new ExampleLayer());
+        PushLayer(new SandboxLayer());
     }
 }
 
-public class ExampleLayer : Layer
+public class SandboxLayer : Layer
 {
     private Shader _shader;
     private Pipeline _pipeline;
@@ -24,16 +25,13 @@ public class ExampleLayer : Layer
     private VertexBuffer _squareVertexBuffer;
     private IndexBuffer _squareIndexBuffer;
 
-    const float ASPECT = 1280f / 720f; // TODO: get from window size
-    const float ZOOM = 1f;
-    private readonly OrthographicCamera _camera = new(-ASPECT * ZOOM, ASPECT * ZOOM, -ZOOM, ZOOM);
-    private float2 _cameraPosition;
-    private float _cameraRotation;
+    private readonly OrthographicCameraController _cameraController;
 
-    private const float CAMERA_MOVE_SPEED = 5f;
-    private const float CAMERA_ROTATION_SPEED = 180f; // degrees per second
-
-    public ExampleLayer() : base("Example") { }
+    public SandboxLayer() : base("Sandbox")
+    {
+        var window = Application.Instance.Window;
+        _cameraController = new OrthographicCameraController((float)window.Width / window.Height, rotation: true);
+    }
 
     public override void OnAttach()
     {
@@ -78,23 +76,15 @@ public class ExampleLayer : Layer
         _triangleVertexBuffer.Dispose();
     }
 
+    public override void OnEvent(Event e) => _cameraController.OnEvent(e);
+
     public override void OnUpdate(Timestep ts)
     {
         if (Input.IsKeyPressed(KeyCode.Escape)) Application.Instance.Shutdown();
 
-        if (Input.IsKeyPressed(KeyCode.A)) _cameraPosition.X -= CAMERA_MOVE_SPEED * ts;
-        else if (Input.IsKeyPressed(KeyCode.D)) _cameraPosition.X += CAMERA_MOVE_SPEED * ts;
+        _cameraController.OnUpdate(ts);
 
-        if (Input.IsKeyPressed(KeyCode.S)) _cameraPosition.Y -= CAMERA_MOVE_SPEED * ts;
-        else if (Input.IsKeyPressed(KeyCode.W)) _cameraPosition.Y += CAMERA_MOVE_SPEED * ts;
-
-        if (Input.IsKeyPressed(KeyCode.Q)) _cameraRotation += CAMERA_ROTATION_SPEED * ts;
-        if (Input.IsKeyPressed(KeyCode.E)) _cameraRotation -= CAMERA_ROTATION_SPEED * ts;
-
-        _camera.Position = new float3(_cameraPosition, 0f);
-        _camera.Rotation = _cameraRotation;
-
-        Renderer.BeginScene(_camera);
+        Renderer.BeginScene(_cameraController.Camera);
 
         // a bunch of squares in a grid
         var scale = float4x4.CreateScale(0.1f);
@@ -117,4 +107,3 @@ struct Vertex(float3 position, float4 color)
     public float3 Position = position;
     public float4 Color = color;
 }
-
