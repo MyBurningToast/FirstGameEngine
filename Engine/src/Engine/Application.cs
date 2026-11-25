@@ -62,15 +62,20 @@ public class Application : IDisposable
     public virtual void Run()
     {
         Log.Core.Info($"Startup took {_startup.ElapsedMilliseconds} ms");
+        var lastFrame = Stopwatch.GetTimestamp();
         while (_running)
         {
             _window.OnUpdate(); // poll events
+
+            var now = Stopwatch.GetTimestamp();
+            var timestep = new Timestep((float)Stopwatch.GetElapsedTime(lastFrame, now).TotalSeconds);
+            lastFrame = now;
 
             if (!Renderer.BeginFrame()) // skip frame if swapchain being rebuilt
                 continue;
 
             foreach (var layer in _layerStack.Layers)
-                layer.OnUpdate();
+                layer.OnUpdate(timestep);
 
             Renderer.EndFrame();
         }

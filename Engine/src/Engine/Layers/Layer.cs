@@ -8,6 +8,6 @@ public abstract class Layer(string name = "Layer")
 
     public virtual void OnAttach() { }
     public virtual void OnDetach() { }
-    public virtual void OnUpdate() { }
+    public virtual void OnUpdate(Timestep ts) { }
     public virtual void OnEvent(Event e) { }
 }

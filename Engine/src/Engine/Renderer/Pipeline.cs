@@ -1,4 +1,5 @@
-﻿using Brutal.VulkanApi;
+﻿using Brutal;
+using Brutal.VulkanApi;
 using Brutal.VulkanApi.Abstractions;
 
 namespace Engine.Renderer;
@@ -8,6 +9,8 @@ public sealed unsafe class Pipeline : IDisposable
     private readonly DeviceEx _device;
     private readonly VkPipelineLayout _layout;
     private readonly VkPipeline _handle;
+
+    internal VkPipelineLayout Layout => _layout;
 
     // Generates vertex attributes by reflecting over TVertex's fields
     public static Pipeline Create<TVertex>(Shader shader) where TVertex : unmanaged
@@ -24,7 +27,14 @@ public sealed unsafe class Pipeline : IDisposable
         var dynamicStates = stackalloc VkDynamicState[] { VkDynamicState.Viewport, VkDynamicState.Scissor };
         var dynamicState = new VkPipelineDynamicStateCreateInfo { DynamicStateCount = 2, DynamicStates = dynamicStates };
 
-        _layout = _device.CreatePipelineLayout([], [], null);
+        var pushConstants = new VkPushConstantRange
+        {
+            StageFlags = VkShaderStageFlags.VertexBit,
+            Offset = ByteSize.Zero,
+            Size = ByteSize.Of<PushConstants>(1),
+        };
+
+        _layout = _device.CreatePipelineLayout([], [pushConstants], null);
         _handle = _device.CreateGraphicsPipeline(
             VkPipelineCache.NullHandle,
             new VkGraphicsPipelineCreateInfo

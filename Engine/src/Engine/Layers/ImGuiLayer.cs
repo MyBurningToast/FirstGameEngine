@@ -44,7 +44,7 @@ public sealed class ImGuiLayer : Layer
         ImGui.DestroyContext(_context);
     }
 
-    public override void OnUpdate()
+    public override void OnUpdate(Timestep ts)
     {
         _platformBackend!.NewFrame();
         _rendererBackend!.NewFrame();
