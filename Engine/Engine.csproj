@@ -16,7 +16,8 @@
 	<PackageReference Include="Ahwoo.Brutal.Numerics" Version="*" />
 	<PackageReference Include="Ahwoo.Brutal.ImGui" Version="*" />
 	<PackageReference Include="Ahwoo.Brutal.ImGui.Backends" Version="*" />
-
+    <PackageReference Include="Ahwoo.Brutal.Vulkan.Vma" Version="*" />
+    <PackageReference Include="Ahwoo.Brutal.ShaderC" Version="*" />
   </ItemGroup>
 
 </Project>

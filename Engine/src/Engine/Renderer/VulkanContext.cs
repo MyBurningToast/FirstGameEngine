@@ -247,6 +247,9 @@ public sealed unsafe class VulkanContext : IDisposable
             VkSubpassContents.Inline
         );
 
+        // flips y so clip space is y-up
+        cb.SetViewport(0, [new VkViewport { X = 0, Y = _extent.Height, Width = _extent.Width, Height = -_extent.Height, MaxDepth = 1 }]);
+        cb.SetScissor(0, [new VkRect2D(_extent)]);
         return true;
     }
 
