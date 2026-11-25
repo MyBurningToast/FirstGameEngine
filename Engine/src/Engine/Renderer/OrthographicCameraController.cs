@@ -74,8 +74,6 @@ public sealed class OrthographicCameraController
 
     private bool OnWindowResized(WindowResizeEvent e)
     {
-        if (e.Width == 0 || e.Height == 0) return false; // minimised
-
         _aspectRatio = (float)e.Width / e.Height;
         UpdateProjection();
         return false;
