@@ -35,9 +35,7 @@ public class ExampleLayer : Layer
 
         _vertexBuffer = VertexBuffer.Create(vertices);
         _indexBuffer = IndexBuffer.Create(indices);
-        const string FRAG_PATH = "assets/shaders/s.frag";
-        const string VERT_PATH = "assets/shaders/s.vert";
-        _shader = new Shader(File.ReadAllText(VERT_PATH), File.ReadAllText(FRAG_PATH));
+        _shader = Shader.CompileFile("assets/shaders/s.vert", "assets/shaders/s.frag");
         _pipeline = Pipeline.Create<Vertex>(_shader);
     }
 

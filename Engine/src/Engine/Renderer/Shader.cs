@@ -1,5 +1,5 @@
-﻿using System.Text;
-using Brutal.ShaderCApi;
+﻿using Brutal.ShaderCApi;
+using Brutal.Strings;
 using Brutal.VulkanApi;
 using Brutal.VulkanApi.Abstractions;
 
@@ -9,34 +9,48 @@ public sealed unsafe class Shader : IDisposable
 {
     public ShaderStages Stages { get; }
 
-    public Shader(string vertexSource, string fragmentSource)
+    public static Shader Compile(ReadOnlySpan<byte> vertexSource, ReadOnlySpan<byte> fragmentSource, string vertexName = "vertex", string fragmentName = "fragment")
+    {
+        using var compiler = ShaderC.CreateCompiler();
+        using var options = CreateOptions();
+
+        using var vertex = compiler.Compile(vertexSource, ShaderKind.VertexShader, new String8(vertexName), "main"u8, options);
+        using var fragment = compiler.Compile(fragmentSource, ShaderKind.FragmentShader, new String8(fragmentName), "main"u8, options);
+
+        var shader = new Shader(vertex, fragment);
+        Log.Core.Trace($"Shader compiled ({vertexName}, {fragmentName})");
+        return shader;
+    }
+
+    public static Shader CompileFile(string vertexPath, string fragmentPath) => Compile(File.ReadAllBytes(vertexPath), File.ReadAllBytes(fragmentPath), vertexPath, fragmentPath);
+
+    private Shader(CompilationResult vertex, CompilationResult fragment)
     {
         var device = Application.Instance.Renderer.Device;
 
-        using var compiler = ShaderC.CreateCompiler();
-        using var options = ShaderC.CreateCompilerOptions();
+        Stages = new ShaderStages(
+            device,
+            [
+                Presets.ShaderStage.Vertex(CreateModule(device, vertex)),
+                Presets.ShaderStage.Fragment(CreateModule(device, fragment)),
+            ],
+            null
+        );
+    }
+
+    private static VkShaderModule CreateModule(DeviceEx device, CompilationResult spirv) =>
+        ShaderModuleExtensions.FromSpirv(device, new ReadOnlySpan<byte>(spirv.GetBytes(), (int)spirv.GetLength()), null);
+
+    private static CompileOptions CreateOptions()
+    {
+        var options = ShaderC.CreateCompilerOptions();
 #if DEBUG
         options.SetOptimizationLevel(OptimizationLevel.Zero);
         options.SetGenerateDebugInfo();
 #else
         options.SetOptimizationLevel(OptimizationLevel.Performance);
 #endif
-
-        VkShaderModule Compile(string source, ShaderKind kind, bool asFile = false)
-        {
-            using var spirv = compiler.Compile(Encoding.UTF8.GetBytes(source), kind, "shader"u8, "main"u8, options);
-            return ShaderModuleExtensions.FromSpirv(device, new ReadOnlySpan<byte>(spirv.GetBytes(), (int)spirv.GetLength()), null);
-        }
-
-        Stages = new ShaderStages(
-            device,
-            [
-                Presets.ShaderStage.Vertex(Compile(vertexSource, ShaderKind.VertexShader)),
-                Presets.ShaderStage.Fragment(Compile(fragmentSource, ShaderKind.FragmentShader)),
-            ],
-            null
-        );
-        Log.Core.Trace("Shader compiled");
+        return options;
     }
 
     public void Dispose()
