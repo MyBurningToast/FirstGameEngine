@@ -11,12 +11,14 @@ public class LayerStack
     {
         _layers.Insert(_layerInsert++, layer);
         layer.OnAttach();
+        Log.Core.Info($"Layer '{layer.Name}' attached");
     }
 
     public void PushOverlay(Layer overlay)
     {
         _layers.Add(overlay);
         overlay.OnAttach();
+        Log.Core.Info($"Layer '{overlay.Name}' attached");
     }
 
     public void PopLayer(Layer layer)
@@ -28,6 +30,7 @@ public class LayerStack
         layer.OnDetach();
         _layers.RemoveAt(i);
         _layerInsert--;
+        Log.Core.Info($"Layer '{layer.Name}' detached");
     }
 
     public void PopOverlay(Layer overlay)
@@ -38,11 +41,16 @@ public class LayerStack
 
         overlay.OnDetach();
         _layers.RemoveAt(i);
+        Log.Core.Info($"Layer '{overlay.Name}' detached");
     }
+
     public void Clear()
     {
         for (var i = _layers.Count - 1; i >= 0; i--)
+        {
             _layers[i].OnDetach();
+            Log.Core.Info($"Layer '{_layers[i].Name}' detached");
+        }
         _layers.Clear();
         _layerInsert = 0;
     }

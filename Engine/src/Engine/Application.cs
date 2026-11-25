@@ -31,6 +31,7 @@ public class Application : IDisposable
             var code = Glfw.GetError(out var message);
             throw new InvalidOperationException($"Could not initialize GLFW: {code}, {message}");
         }
+        Log.Core.Info("GLFW initialised");
 
         // GLFW cant find BRUTALS vulkan loader by itself. touching it first loads it
         _ = Vulkan.GetInstanceProcAddr;

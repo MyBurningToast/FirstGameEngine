@@ -57,5 +57,9 @@ public sealed class Window : IDisposable
 
     public void OnUpdate() => Glfw.PollEvents();
 
-    public void Dispose() => Native.Dispose();
+    public void Dispose()
+    {
+        Native.Dispose();
+        Log.Core.Info("Window destroyed");
+    }
 }

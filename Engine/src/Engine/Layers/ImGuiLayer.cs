@@ -30,7 +30,6 @@ public sealed class ImGuiLayer : Layer
             SampleCount = VkSampleCountFlags._1Bit,
             DescriptorPoolSize = 64,
         });
-        Log.Core.Info("ImGui layer attached");
     }
 
     public override void OnDetach()

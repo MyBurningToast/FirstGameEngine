@@ -44,7 +44,7 @@ public sealed unsafe class Pipeline : IDisposable
             },
             null
         );
-        Log.Core.Info("Graphics pipeline created");
+        Log.Core.Trace("Pipeline created");
     }
 
     public void Bind(CommandBuffer cb) => cb.BindPipeline(VkPipelineBindPoint.Graphics, _handle);

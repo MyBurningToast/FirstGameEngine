@@ -36,7 +36,7 @@ public sealed unsafe class Shader : IDisposable
             ],
             null
         );
-        Log.Core.Info($"Shader compiled");
+        Log.Core.Trace("Shader compiled");
     }
 
     public void Dispose()

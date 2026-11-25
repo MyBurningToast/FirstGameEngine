@@ -452,6 +452,7 @@ public sealed unsafe class VulkanContext : IDisposable
         Device.DestroySwapchainKHR(old, null);
 
         _needsRebuild = false;
+        Log.Core.Debug($"Swapchain recreated ({_extent.Width}x{_extent.Height})");
     }
 
     private void DestroySwapchainResources()
@@ -478,5 +479,6 @@ public sealed unsafe class VulkanContext : IDisposable
 
         Device.Dispose();
         _instance.Dispose();
+        Log.Core.Info("Vulkan context destroyed");
     }
 }
