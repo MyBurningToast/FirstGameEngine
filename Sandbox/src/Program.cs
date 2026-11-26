@@ -1,5 +1,4 @@
 ﻿using Brutal.Numerics;
-using Brutal.VulkanApi;
 using Engine;
 using Engine.Events;
 using Engine.Renderer;
@@ -29,12 +28,12 @@ public class SandboxLayer : Layer
     private Texture2D _whiteTexture;
     private Texture2D _checkerboardTexture;
 
-    private readonly OrthographicCameraController _cameraController;
+    private readonly CameraController _cameraController;
 
     public SandboxLayer() : base("Sandbox")
     {
         var window = Application.Instance.Window;
-        _cameraController = new OrthographicCameraController((float)window.Width / window.Height, rotation: true);
+        _cameraController = new CameraController((float)window.Width / window.Height);
     }
 
     public override void OnAttach()

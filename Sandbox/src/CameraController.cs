@@ -1,37 +1,32 @@
 ﻿using Brutal.Numerics;
 using Engine.Events;
+using Engine.Renderer;
+using Engine;
 
-namespace Engine.Renderer;
-
-/// <summary>Moves, rotates and zooms an <see cref="OrthographicCamera"/>, and keeps its aspect ratio in sync with the window</summary>
-public sealed class OrthographicCameraController
+public class CameraController
 {
-    private const float MIN_ZOOM = 0.25f;
-    private const float ZOOM_STEP = 0.25f; // per scroll notch
-    private const float ROTATION_SPEED = 180f; // degrees per second
+    public readonly OrthographicCamera Camera;
 
-    public OrthographicCamera Camera { get; }
-    public float ZoomLevel
-    {
-        get => _zoomLevel;
-        set
-        {
-            _zoomLevel = MathF.Max(value, MIN_ZOOM);
-            UpdateProjection();
-        }
-    }
-    public float TranslationSpeed { get; set; } = 5f;
-
-    private readonly bool _rotationEnabled;
+    private float _minZoom = 0.25f;
+    private float _zoomStep = 0.25f;
+    private float _rotationSpeed = 180f;
+    private float _translationSpeed = 5f;
     private float _aspectRatio;
-    private float _zoomLevel = 1f;
     private float2 _position;
     private float _rotation;
+    private float _zoomLevel
+    {
+        get;
+        set
+        {
+            field = MathF.Max(value, _minZoom);
+            UpdateProjection();
+        }
+    } = 2.5f;
 
-    public OrthographicCameraController(float aspectRatio, bool rotation = false)
+    public CameraController(float aspectRatio)
     {
         _aspectRatio = aspectRatio;
-        _rotationEnabled = rotation;
         Camera = new OrthographicCamera(-_aspectRatio * _zoomLevel, _aspectRatio * _zoomLevel, -_zoomLevel, _zoomLevel);
     }
 
@@ -41,7 +36,7 @@ public sealed class OrthographicCameraController
         var (sin, cos) = float.SinCos(float.DegreesToRadians(_rotation));
         var right = new float2(cos, sin);
         var up = new float2(-sin, cos);
-        var step = TranslationSpeed * _zoomLevel * ts;
+        var step = _translationSpeed * _zoomLevel * ts;
 
         if (Input.IsKeyPressed(KeyCode.A)) _position -= right * step;
         else if (Input.IsKeyPressed(KeyCode.D)) _position += right * step;
@@ -49,12 +44,9 @@ public sealed class OrthographicCameraController
         if (Input.IsKeyPressed(KeyCode.S)) _position -= up * step;
         else if (Input.IsKeyPressed(KeyCode.W)) _position += up * step;
 
-        if (_rotationEnabled)
-        {
-            if (Input.IsKeyPressed(KeyCode.Q)) _rotation += ROTATION_SPEED * ts;
-            if (Input.IsKeyPressed(KeyCode.E)) _rotation -= ROTATION_SPEED * ts;
-            Camera.Rotation = _rotation;
-        }
+        if (Input.IsKeyPressed(KeyCode.Q)) _rotation += _rotationSpeed * ts;
+        if (Input.IsKeyPressed(KeyCode.E)) _rotation -= _rotationSpeed * ts;
+        Camera.Rotation = _rotation;
 
         Camera.Position = new float3(_position, 0f);
     }
@@ -68,7 +60,7 @@ public sealed class OrthographicCameraController
 
     private bool OnMouseScrolled(MouseScrolledEvent e)
     {
-        ZoomLevel -= e.YOffset * ZOOM_STEP;
+        _zoomLevel -= e.YOffset * _zoomStep;
         return false;
     }
 
