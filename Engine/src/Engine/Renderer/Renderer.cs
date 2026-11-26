@@ -13,11 +13,13 @@ public static class Renderer
 
     public static void EndScene() { }
 
-    public static void Submit(Pipeline pipeline, VertexBuffer vertexBuffer, IndexBuffer indexBuffer, float4x4 transform)
+    public static void Submit(Pipeline pipeline, Texture2D texture, VertexBuffer vertexBuffer, IndexBuffer indexBuffer, float4x4 transform)
     {
         var cb = Application.Instance.Renderer.CurrentCommandBuffer;
 
         pipeline.Bind(cb);
+        Span<VkDescriptorSet> descriptorSets = [texture.DescriptorSet];
+        cb.BindDescriptorSets(VkPipelineBindPoint.Graphics, pipeline.Layout, 0, descriptorSets, []);
         cb.PushConstants(
             pipeline.Layout,
             VkShaderStageFlags.VertexBit,

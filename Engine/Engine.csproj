@@ -18,6 +18,7 @@
 	<PackageReference Include="Ahwoo.Brutal.ImGui.Backends" Version="*" />
     <PackageReference Include="Ahwoo.Brutal.Vulkan.Vma" Version="*" />
     <PackageReference Include="Ahwoo.Brutal.ShaderC" Version="*" />
+	<PackageReference Include="Ahwoo.Brutal.Stb" Version="*" />
   </ItemGroup>
 
 </Project>

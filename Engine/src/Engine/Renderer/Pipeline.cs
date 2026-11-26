@@ -34,7 +34,8 @@ public sealed unsafe class Pipeline : IDisposable
             Size = ByteSize.Of<PushConstants>(1),
         };
 
-        _layout = _device.CreatePipelineLayout([], [pushConstants], null);
+        // set 0 is the texture (see Texture2D)
+        _layout = _device.CreatePipelineLayout([Texture2D.DescriptorSetLayout.Handle], [pushConstants], null);
         _handle = _device.CreateGraphicsPipeline(
             VkPipelineCache.NullHandle,
             new VkGraphicsPipelineCreateInfo
@@ -46,7 +47,7 @@ public sealed unsafe class Pipeline : IDisposable
                 ViewportState = &viewportState,
                 RasterizationState = Presets.Rasterization.Fill.CullNone,
                 MultisampleState = Presets.Multisample.None,
-                ColorBlendState = Presets.BlendState.BlendNone,
+                ColorBlendState = Presets.BlendState.BlendColorAlpha,
                 DynamicState = &dynamicState,
                 Layout = _layout,
                 RenderPass = renderer.RenderPass,

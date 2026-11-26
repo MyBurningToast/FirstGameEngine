@@ -99,6 +99,7 @@ public class Application : IDisposable
         var sw = Stopwatch.StartNew();
 
         _layerStack.Clear();
+        Texture2D.ReleaseSharedResources();
         Renderer.Dispose();
         _window.Dispose();
         Glfw.Terminate();
