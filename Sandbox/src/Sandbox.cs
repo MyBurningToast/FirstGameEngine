@@ -70,6 +70,11 @@ public class SandboxLayer : Layer
         var stats = Renderer2D.Stats;
 
         ImGui.Begin("Renderer2D Stats"u8);
+
+        var disabled = Renderer2D.DisableBatching;
+        if (ImGui.Checkbox("Disable batching"u8, ref disabled))
+            Renderer2D.DisableBatching = disabled;
+
         ImGui.Text($"Draw calls: {stats.DrawCalls}");
         ImGui.Text($"Quads: {stats.QuadCount}");
         ImGui.Text($"Vertices: {stats.VertexCount}");

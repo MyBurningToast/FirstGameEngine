@@ -13,6 +13,8 @@ namespace Engine.Renderer;
 /// </summary>
 public static class Renderer2D
 {
+    /// <summary>For testing, draws every quad in its own draw call</summary>
+    public static bool DisableBatching { get; set; }
     public readonly record struct Statistics(int DrawCalls, int QuadCount)
     {
         public int VertexCount => QuadCount * 4;
@@ -183,6 +185,9 @@ public static class Renderer2D
 
         _frameVertexCount += 4;
         _quadCount++;
+
+        if (DisableBatching)
+            Flush();
     }
 
     private static void Flush()
