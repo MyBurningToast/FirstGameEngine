@@ -107,23 +107,22 @@ public class SandboxLayer : Layer
         var scale = float4x4.CreateScale(0.1f);
         for (var y = 0; y < 20; y++)
         {
-            for (var x = 0; x < 20; x++)
+            for (var x = 0; x < 20; x++) // TODO: add draw call batching to engine
             {
+                /*
+                 * probobly just flush when texture changes
+                 * Other option is a fixed array (32 texture slots)
+                 */
                 var transform = scale * float4x4.CreateTranslation(x * 0.11f, y * 0.11f, 0.0f);
                 Renderer.Submit(_pipeline, _whiteTexture, _squareVertexBuffer, _squareIndexBuffer, transform);
             }
         }
+
+
 
         // the checkerboard over the grid then triangle on top
         Renderer.Submit(_pipeline, _checkerboardTexture, _texturedSquareVertexBuffer, _squareIndexBuffer, float4x4.CreateScale(1.5f));
         Renderer.Submit(_pipeline, _whiteTexture, _triangleVertexBuffer, _triangleIndexBuffer, float4x4.Identity);
         Renderer.EndScene();
     }
-}
-
-struct Vertex(float3 position, float4 color, float2 texCoord)
-{
-    public float3 Position = position;
-    public float4 Color = color;
-    public float2 TexCoord = texCoord;
 }
