@@ -1,4 +1,6 @@
-﻿namespace Engine;
+﻿using Brutal.VulkanApi;
+
+namespace Engine;
 
 public class LayerStack
 {
@@ -27,10 +29,9 @@ public class LayerStack
         if (i < 0 || i >= _layerInsert)
             throw new InvalidOperationException($"{layer.Name} is not a layer in the stack");
 
-        layer.OnDetach();
+        Detach(layer);
         _layers.RemoveAt(i);
         _layerInsert--;
-        Log.Core.Info($"Layer '{layer.Name}' detached");
     }
 
     public void PopOverlay(Layer overlay)
@@ -39,19 +40,25 @@ public class LayerStack
         if (i < _layerInsert)
             throw new InvalidOperationException($"{overlay.Name} is not an overlay in the stack");
 
-        overlay.OnDetach();
+        Detach(overlay);
         _layers.RemoveAt(i);
-        Log.Core.Info($"Layer '{overlay.Name}' detached");
     }
 
     public void Clear()
     {
         for (var i = _layers.Count - 1; i >= 0; i--)
         {
-            _layers[i].OnDetach();
-            Log.Core.Info($"Layer '{_layers[i].Name}' detached");
+            Detach(_layers[i]);
         }
         _layers.Clear();
         _layerInsert = 0;
+    }
+
+    // gpu may still be using the layers resources, so wait before it frees them
+    private static void Detach(Layer layer)
+    {
+        Application.Instance.Renderer.Device.WaitIdle();
+        layer.OnDetach();
+        Log.Core.Info($"Layer '{layer.Name}' detached");
     }
 }

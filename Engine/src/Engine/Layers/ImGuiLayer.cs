@@ -34,8 +34,6 @@ public sealed class ImGuiLayer : Layer
 
     public override void OnDetach()
     {
-        Application.Instance.Renderer.Device.WaitIdle();
-
         _rendererBackend?.Dispose();
         _platformBackend?.Dispose();
         _rendererBackend = null;

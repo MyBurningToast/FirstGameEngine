@@ -83,8 +83,6 @@ public class SandboxLayer : Layer
 
     public override void OnDetach()
     {
-        Application.Instance.Renderer.Device.WaitIdle();
-
         _checkerboardTexture.Dispose();
         _whiteTexture.Dispose();
         _pipeline.Dispose();
