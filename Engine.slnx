@@ -3,5 +3,5 @@
     <File Path=".editorconfig" />
   </Folder>
   <Project Path="Engine/Engine.csproj" />
-  <Project Path="Sandbox/Sandbox.csproj" />
+  <Project Path="Sandbox/Sandbox.csproj" DefaultStartup="true" />
 </Solution>
