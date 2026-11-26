@@ -17,6 +17,8 @@ public sealed unsafe class VulkanContext : IDisposable
     public int ImageCount => _images.Length;
     public CommandBuffer CurrentCommandBuffer { get; }
 
+    public long FrameNumber { get; private set; }
+
     private readonly GlfwWindow _window;
     private readonly Instance _instance;
     private readonly VkSurfaceKHR _surface;
@@ -250,6 +252,7 @@ public sealed unsafe class VulkanContext : IDisposable
         // flips y so clip space is y-up
         cb.SetViewport(0, [new VkViewport { X = 0, Y = _extent.Height, Width = _extent.Width, Height = -_extent.Height, MaxDepth = 1 }]);
         cb.SetScissor(0, [new VkRect2D(_extent)]);
+        FrameNumber++;
         return true;
     }
 

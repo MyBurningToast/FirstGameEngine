@@ -24,6 +24,20 @@ public sealed unsafe class Shader : IDisposable
 
     public static Shader CompileFile(string vertexPath, string fragmentPath) => Compile(File.ReadAllBytes(vertexPath), File.ReadAllBytes(fragmentPath), vertexPath, fragmentPath);
 
+    // Compiles shaders built into the engine DLL
+    internal static Shader CompileEmbedded(string vertexName, string fragmentName) => 
+        Compile(LoadEmbedded(vertexName), LoadEmbedded(fragmentName), vertexName, fragmentName);
+
+    private static byte[] LoadEmbedded(string name)
+    {
+        using var stream =
+            typeof(Shader).Assembly.GetManifestResourceStream($"Shaders/{name}")
+            ?? throw new FileNotFoundException($"Embedded shader '{name}' not found");
+        using var memory = new MemoryStream();
+        stream.CopyTo(memory);
+        return memory.ToArray();
+    }
+
     private Shader(CompilationResult vertex, CompilationResult fragment)
     {
         var device = Application.Instance.Renderer.Device;

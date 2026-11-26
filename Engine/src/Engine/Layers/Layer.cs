@@ -19,4 +19,6 @@ public abstract class Layer(string name = "Layer")
     public virtual void OnUpdate(Timestep ts) { }
     /// <summary>Runs per event, top layer first, set <c>e.Handled = true</c> to consume it</summary>
     public virtual void OnEvent(Event e) { }
+    /// <summary>Draw ImGui windows here, runs after every layers OnUpdate</summary>
+    public virtual void OnImGuiRender() { }
 }

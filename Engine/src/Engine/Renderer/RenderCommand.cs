@@ -17,4 +17,12 @@ public static class RenderCommand
     {
         Application.Instance.Renderer.CurrentCommandBuffer.DrawIndexed(indexBuffer.Count, 1, 0, 0, 0);
     }
+
+    /// <summary>Draws indexCount indices, with vertexOffset added to each index</summary>
+    public static void DrawIndexed(IndexBuffer indexBuffer, int indexCount, int vertexOffset)
+    {
+        Application.Instance.Renderer.CurrentCommandBuffer.DrawIndexed(indexCount, 1, 0, vertexOffset, 0);
+    }
+
 }
+

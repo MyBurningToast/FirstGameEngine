@@ -1,4 +1,5 @@
-﻿using Brutal.Numerics;
+﻿using Brutal.ImGuiApi;
+using Brutal.Numerics;
 using Engine;
 using Engine.Events;
 using Engine.Renderer;
@@ -13,19 +14,9 @@ public class Sandbox : Application
 
 public class SandboxLayer : Layer
 {
-    private Shader _shader;
-    private Pipeline _pipeline;
-    private VertexBuffer _triangleVertexBuffer;
-    private IndexBuffer _triangleIndexBuffer;
-
-    private VertexBuffer _squareVertexBuffer;
-    private VertexBuffer _texturedSquareVertexBuffer;
-    private IndexBuffer _squareIndexBuffer;
-
-    private Texture2D _whiteTexture;
-    private Texture2D _checkerboardTexture;
-
     private readonly CameraController _cameraController;
+    private Texture2D _checkerboardTexture;
+    private float _rotation;
 
     public SandboxLayer() : base("Sandbox")
     {
@@ -36,58 +27,12 @@ public class SandboxLayer : Layer
     public override void OnAttach()
     {
         RenderCommand.SetClearColor(new float4(0.1f, 0.1f, 0.1f, 1f));
-
-        ReadOnlySpan<Vertex> vertices =
-        [
-            new(new float3(-0.5f, -0.5f, 0.0f), new float4(0.8f, 0.2f, 0.8f, 1.0f), new float2(0.0f, 1.0f)),
-            new(new float3(0.5f, -0.5f, 0.0f), new float4(0.2f, 0.3f, 0.8f, 1.0f), new float2(1.0f, 1.0f)),
-            new(new float3(0.0f, 0.5f, 0.0f), new float4(0.8f, 0.8f, 0.2f, 1.0f), new float2(0.5f, 0.0f)),
-        ];
-        ReadOnlySpan<uint> indices = [0, 1, 2];
-
-        _triangleVertexBuffer = VertexBuffer.Create(vertices);
-        _triangleIndexBuffer = IndexBuffer.Create(indices);
-
-        // texture coordinates (0, 0) are the top left of the image, so the bottom of the square (y = -0.5) gets v = 1
-        var blue = new float4(0.2f, 0.3f, 0.8f, 1.0f);
-        var white = new float4(1.0f, 1.0f, 1.0f, 1.0f);
-        ReadOnlySpan<Vertex> squareVertices =
-        [
-            new(new float3(-0.5f, -0.5f, 0), blue, new float2(0, 1)),
-            new(new float3(0.5f, -0.5f, 0), blue, new float2(1, 1)),
-            new(new float3(0.5f, 0.5f, 0), blue, new float2(1, 0)),
-            new(new float3(-0.5f, 0.5f, 0), blue, new float2(0, 0)),
-        ];
-        ReadOnlySpan<Vertex> texturedSquareVertices =
-        [
-            new(new float3(-0.5f, -0.5f, 0), white, new float2(0, 1)),
-            new(new float3(0.5f, -0.5f, 0), white, new float2(1, 1)),
-            new(new float3(0.5f, 0.5f, 0), white, new float2(1, 0)),
-            new(new float3(-0.5f, 0.5f, 0), white, new float2(0, 0)),
-        ];
-        ReadOnlySpan<uint> squareIndices = [0, 1, 2, 2, 3, 0];
-
-        _squareVertexBuffer = VertexBuffer.Create(squareVertices);
-        _texturedSquareVertexBuffer = VertexBuffer.Create(texturedSquareVertices);
-        _squareIndexBuffer = IndexBuffer.Create(squareIndices);
-        _whiteTexture = Texture2D.Create(1, 1, [255, 255, 255, 255], "White");
         _checkerboardTexture = Texture2D.Load("assets/textures/checkerboard.png");
-
-        _shader = Shader.CompileFile("assets/shaders/s.vert", "assets/shaders/s.frag");
-        _pipeline = Pipeline.Create<Vertex>(_shader);
     }
 
     public override void OnDetach()
     {
         _checkerboardTexture.Dispose();
-        _whiteTexture.Dispose();
-        _pipeline.Dispose();
-        _shader.Dispose();
-        _squareIndexBuffer.Dispose();
-        _texturedSquareVertexBuffer.Dispose();
-        _squareVertexBuffer.Dispose();
-        _triangleIndexBuffer.Dispose();
-        _triangleVertexBuffer.Dispose();
     }
 
     public override void OnEvent(Event e) => _cameraController.OnEvent(e);
@@ -97,29 +42,38 @@ public class SandboxLayer : Layer
         if (Input.IsKeyPressed(KeyCode.Escape)) Application.Instance.Shutdown();
 
         _cameraController.OnUpdate(ts);
+        _rotation += ts;
 
-        Renderer.BeginScene(_cameraController.Camera);
+        Renderer2D.ResetStats();
+        Renderer2D.BeginScene(_cameraController.Camera);
 
-        // a bunch of squares in a grid
-        var scale = float4x4.CreateScale(0.1f);
-        for (var y = 0; y < 20; y++)
+        Renderer2D.DrawQuad(new float2(0f, 0f), new float2(10f, 10f), _checkerboardTexture, tilingFactor: 10f);
+
+        // a grid of see through quads
+        for (var y = -4.75f; y < 5f; y += 0.5f)
         {
-            for (var x = 0; x < 20; x++) // TODO: add draw call batching to engine
+            for (var x = -4.75f; x < 5f; x += 0.5f)
             {
-                /*
-                 * probobly just flush when texture changes
-                 * Other option is a fixed array (32 texture slots)
-                 */
-                var transform = scale * float4x4.CreateTranslation(x * 0.11f, y * 0.11f, 0.0f);
-                Renderer.Submit(_pipeline, _whiteTexture, _squareVertexBuffer, _squareIndexBuffer, transform);
+                var color = new float4((x + 5f) / 10f, 0.4f, (y + 5f) / 10f, 0.5f);
+                Renderer2D.DrawQuad(new float2(x, y), new float2(0.45f, 0.45f), color);
             }
         }
 
+        Renderer2D.DrawRotatedQuad(new float2(1f, 0f), new float2(0.8f, 0.8f), -float.DegreesToRadians(45f) + _rotation, new float4(0.8f, 0.2f, 0.3f, 1f));
+        Renderer2D.DrawQuad(new float2(-1f, 0f), new float2(0.8f, 0.8f), new float4(0.2f, 0.3f, 0.8f, 1f));
 
+        Renderer2D.EndScene();
+    }
 
-        // the checkerboard over the grid then triangle on top
-        Renderer.Submit(_pipeline, _checkerboardTexture, _texturedSquareVertexBuffer, _squareIndexBuffer, float4x4.CreateScale(1.5f));
-        Renderer.Submit(_pipeline, _whiteTexture, _triangleVertexBuffer, _triangleIndexBuffer, float4x4.Identity);
-        Renderer.EndScene();
+    public override void OnImGuiRender()
+    {
+        var stats = Renderer2D.Stats;
+
+        ImGui.Begin("Renderer2D Stats"u8);
+        ImGui.Text($"Draw calls: {stats.DrawCalls}");
+        ImGui.Text($"Quads: {stats.QuadCount}");
+        ImGui.Text($"Vertices: {stats.VertexCount}");
+        ImGui.Text($"Indices: {stats.IndexCount}");
+        ImGui.End();
     }
 }

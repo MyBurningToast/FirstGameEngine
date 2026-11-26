@@ -49,6 +49,9 @@ public sealed class ImGuiLayer : Layer
         ImGui.NewFrame();
         ImString.SharedStorage.Reset(); // recycle scratch memory used by $"..." ImGui strings
 
+        foreach (var layer in Application.Instance.Layers)
+            layer.OnImGuiRender();
+
         ImGui.ShowDemoWindow();
 
         ImGui.Render();

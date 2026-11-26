@@ -18,6 +18,7 @@ public class Application : IDisposable
     private bool _running = true;
 
     private readonly LayerStack _layerStack = new();
+    internal IReadOnlyList<Layer> Layers => _layerStack.Layers;
     public void PushLayer(Layer layer) => _layerStack.PushLayer(layer);
     public void PushOverlay(Layer layer) => _layerStack.PushOverlay(layer);
 
@@ -41,6 +42,7 @@ public class Application : IDisposable
 
         _window = new Window(OnEvent);
         Renderer = new VulkanContext(_window.Native);
+        Renderer2D.Init();
 
         // Added first so its always the last overlay that draws on top of everything
         PushOverlay(new ImGuiLayer());
@@ -99,6 +101,7 @@ public class Application : IDisposable
         var sw = Stopwatch.StartNew();
 
         _layerStack.Clear();
+        Renderer2D.Shutdown();
         Texture2D.ReleaseSharedResources();
         Renderer.Dispose();
         _window.Dispose();

@@ -20,5 +20,9 @@
     <PackageReference Include="Ahwoo.Brutal.ShaderC" Version="*" />
 	<PackageReference Include="Ahwoo.Brutal.Stb" Version="*" />
   </ItemGroup>
+	
+  <ItemGroup>
+	<EmbeddedResource Include="Shaders\*" LogicalName="Shaders/%(Filename)%(Extension)" />
+  </ItemGroup>
 
 </Project>
