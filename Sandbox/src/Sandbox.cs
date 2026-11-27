@@ -70,6 +70,8 @@ public class SandboxLayer : Layer
         var stats = Renderer2D.Stats;
 
         ImGui.Begin("Renderer2D Stats"u8);
+        ImGui.Text($"Frame time: {Application.Instance.FrameTime.Milliseconds:F2} ms");
+        ImGui.Text($"FPS: {Application.Instance.FramesPerSecond:F0}");
 
         var disabled = Renderer2D.DisableBatching;
         if (ImGui.Checkbox("Disable batching"u8, ref disabled))
