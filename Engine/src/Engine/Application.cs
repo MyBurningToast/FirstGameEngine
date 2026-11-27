@@ -17,16 +17,6 @@ public class Application : IDisposable
     private readonly Window _window;
     private bool _running = true;
 
-    private float _fpsTimer;
-    private int _fpsFrames;
-    private const float FPS_UPDATE_INTERVAL_SECONDS = 0.5f;
-
-    /// <summary>Time the last frame took</summary>
-    public Timestep FrameTime { get; private set; }
-
-    /// <summary>Averaged over about half a second</summary>
-    public float FramesPerSecond { get; private set; }
-
     private readonly LayerStack _layerStack = new();
     internal IReadOnlyList<Layer> Layers => _layerStack.Layers;
     public void PushLayer(Layer layer) => _layerStack.PushLayer(layer);
@@ -80,32 +70,19 @@ public class Application : IDisposable
             _window.OnUpdate(); // poll events
 
             var now = Stopwatch.GetTimestamp();
-            var timestep = new Timestep((float)Stopwatch.GetElapsedTime(lastFrame, now).TotalSeconds);
+            var deltaTime = new Timestep((float)Stopwatch.GetElapsedTime(lastFrame, now).TotalSeconds);
             lastFrame = now;
 
-            FrameTime = timestep;
-            UpdateFramesPerSecond(timestep);
+            Time.Update(deltaTime);
 
             if (!Renderer.BeginFrame())
                 continue;
 
             foreach (var layer in _layerStack.Layers)
-                layer.OnUpdate(timestep);
+                layer.OnUpdate(deltaTime);
 
             Renderer.EndFrame();
         }
-    }
-
-    private void UpdateFramesPerSecond(Timestep ts)
-    {
-        _fpsTimer += ts;
-        _fpsFrames++;
-
-        if (_fpsTimer < FPS_UPDATE_INTERVAL_SECONDS) return;
-
-        FramesPerSecond = _fpsFrames / _fpsTimer;
-        _fpsTimer = 0f;
-        _fpsFrames = 0;
     }
 
     private bool OnWindowClose(WindowCloseEvent e)

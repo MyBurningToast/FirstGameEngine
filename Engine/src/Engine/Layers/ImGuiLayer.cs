@@ -18,6 +18,7 @@ public sealed class ImGuiLayer : Layer
         var vk = app.Renderer;
 
         _context = ImGui.CreateContext();
+        //ImGui.GetIO().IniFilename = null;
 
         _platformBackend = new GlfwBackend(app.Window.Native, GlfwBackend.ClientApi.Vulkan);
         _rendererBackend = new VulkanBackend(new VulkanBackend.CreateInfo

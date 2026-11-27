@@ -66,12 +66,15 @@ public class SandboxLayer : Layer
     }
 
     public override void OnImGuiRender()
-    {
+    { 
         var stats = Renderer2D.Stats;
 
         ImGui.Begin("Renderer2D Stats"u8);
-        ImGui.Text($"Frame time: {Application.Instance.FrameTime.Milliseconds:F2} ms");
-        ImGui.Text($"FPS: {Application.Instance.FramesPerSecond:F0}");
+
+        //ImGui.Text($"Frame time: {Time.SmoothDeltaTime * 1000f:F2} ms (raw: {Time.DeltaTime * 1000f:F2})");
+        //ImGui.Text($"FPS: {Time.SmoothFramesPerSecond:F0} (raw: {Time.FramesPerSecond:F0})");
+        ImGui.Text($"Frame time: {Time.SmoothDeltaTime * 1000f:F2} ms");
+        ImGui.Text($"FPS: {Time.SmoothFramesPerSecond:F0}");
 
         var disabled = Renderer2D.DisableBatching;
         if (ImGui.Checkbox("Disable batching"u8, ref disabled))
