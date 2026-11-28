@@ -6,7 +6,8 @@ using Engine.Renderer;
 
 public class Sandbox : Application
 {
-    public Sandbox()
+    const bool VSYNC = false;
+    public Sandbox() : base(VSYNC)
     {
         PushLayer(new SandboxLayer());
     }

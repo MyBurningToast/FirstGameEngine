@@ -22,7 +22,7 @@ public class Application : IDisposable
     public void PushLayer(Layer layer) => _layerStack.PushLayer(layer);
     public void PushOverlay(Layer layer) => _layerStack.PushOverlay(layer);
 
-    public Application()
+    public Application(bool enableVsync)
     {
         Instance = this;
         Log.Init(showSource: false);
@@ -41,7 +41,7 @@ public class Application : IDisposable
         _ = Vulkan.GetInstanceProcAddr;
 
         _window = new Window(OnEvent);
-        Renderer = new VulkanContext(_window.Native);
+        Renderer = new VulkanContext(_window.Native, enableVsync);
         Renderer2D.Init();
 
         // Added first so its always the last overlay that draws on top of everything

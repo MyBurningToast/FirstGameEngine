@@ -42,9 +42,12 @@ public sealed unsafe class VulkanContext : IDisposable
     private bool _needsRebuild;
     private bool _renderPassCreated;
 
-    public VulkanContext(GlfwWindow window)
+    private readonly bool _vsyncEnabled;
+
+    public VulkanContext(GlfwWindow window, bool enableVsync)
     {
         _window = window;
+        _vsyncEnabled = enableVsync;
 
         _instance = CreateInstance();
         Log.Core.Debug("Vulkan instance created");
@@ -326,6 +329,7 @@ public sealed unsafe class VulkanContext : IDisposable
             _surfaceFormat = formats[0];
         }
 
+        var presentMode = _vsyncEnabled ? VkPresentModeKHR.FifoKHR : VkPresentModeKHR.ImmediateKHR;
         _swapchain = Device.CreateSwapchainKHR(
             new VkSwapchainCreateInfoKHR
             {
@@ -339,7 +343,7 @@ public sealed unsafe class VulkanContext : IDisposable
                 ImageSharingMode = VkSharingMode.Exclusive,
                 PreTransform = capabilities.CurrentTransform,
                 CompositeAlpha = compositeAlpha,
-                PresentMode = VkPresentModeKHR.FifoKHR,
+                PresentMode = presentMode,
                 Clipped = true,
                 OldSwapchain = oldSwapchain,
             },
