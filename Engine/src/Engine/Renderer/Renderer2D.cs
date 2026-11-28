@@ -15,13 +15,16 @@ public static class Renderer2D
 {
     /// <summary>For testing, draws every quad in its own draw call</summary>
     public static bool DisableBatching { get; set; }
-    public readonly record struct Statistics(int DrawCalls, int QuadCount)
+    /// <summary>For testing, draws quads that are off screen too</summary>
+    public static bool DisableCulling { get; set; }
+
+    public readonly record struct Statistics(int DrawCalls, int QuadCount, int CulledQuads)
     {
         public int VertexCount => QuadCount * 4;
         public int IndexCount => QuadCount * 6;
     }
 
-    // per frame, not per draw call
+    // per frame (not per draw call)
     // every batch gets its own part of the vertex buffer (see Flush)
     private const int MAX_QUADS = 20_000;
     private const int MAX_VERTICES = MAX_QUADS * 4;
@@ -34,7 +37,10 @@ public static class Renderer2D
         public float2 TexCoord;
     }
 
-    public static Statistics Stats => new(_drawCalls, _quadCount);
+    public static Statistics Stats => new(_drawCalls, _quadCount, _culledQuads);
+
+    /// <summary>The camera's visible area. Only valid between BeginScene and EndScene</summary>
+    public static Aabb2D VisibleAabb => _visibleAabb;
 
     private static Shader _shader;
     private static Pipeline _pipeline;
@@ -52,6 +58,8 @@ public static class Renderer2D
     private static bool _overflowWarned;
     private static int _drawCalls;
     private static int _quadCount;
+    private static int _culledQuads;
+    private static Aabb2D _visibleAabb;
 
     private static readonly float4 _white = new(1f, 1f, 1f, 1f);
 
@@ -95,6 +103,7 @@ public static class Renderer2D
     public static void BeginScene(OrthographicCamera camera)
     {
         _viewProjection = camera.ViewProjectionMatrix;
+        _visibleAabb = camera.VisibleAabb;
 
         // multiple scenes can draw in one frame, only the first one resets the vertex offset
         var frame = Application.Instance.Renderer.FrameNumber;
@@ -115,7 +124,11 @@ public static class Renderer2D
     {
         _drawCalls = 0;
         _quadCount = 0;
+        _culledQuads = 0;
     }
+    
+    /// <summary>False if the AABB is completely outside the camera</summary>
+    public static bool IsVisible(Aabb2D aabb) => DisableCulling || _visibleAabb.Overlaps(aabb);
 
     public static void DrawQuad(float2 position, float2 size, float4 color) => DrawQuad(new float3(position, 0f), size, color);
 
@@ -141,6 +154,13 @@ public static class Renderer2D
 
     private static void Draw(float3 position, float2 size, float rotation, Texture2D texture, float tilingFactor, float4 color)
     {
+        // View frustum culling
+        if (!IsVisible(Aabb2D.ForQuad(new float2(position.X, position.Y), size, rotation)))
+        {
+            _culledQuads++;
+            return;
+        }
+
         // A batch can only use one texture, so a different one closes it and starts the next
         if (_batchTexture != null && _batchTexture != texture)
             Flush();
