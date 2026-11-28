@@ -48,20 +48,36 @@ public class SandboxLayer : Layer
         Renderer2D.ResetStats();
         Renderer2D.BeginScene(_cameraController.Camera);
 
-        Renderer2D.DrawQuad(new float2(0f, 0f), new float2(10f, 10f), _checkerboardTexture, tilingFactor: 10f);
+        //Renderer2D.DrawQuad(new float2(0f, 0f), new float2(10f, 10f), _checkerboardTexture, tilingFactor: 10f);
 
-        // a grid of see through quads
-        for (var y = -4.75f; y < 5f; y += 0.5f)
+        var gridSize = 140; // side length
+        var cellSize = 0.5f;
+        var padding = 0.05f;
+        var quadSize = new float2(cellSize - padding, cellSize - padding);
+
+        // Center the grid
+        var halfExtent = (gridSize * cellSize) / 2f;
+        var startOffset = -halfExtent + (cellSize / 2f);
+
+        for (var y = 0; y < gridSize; y++) // grid of quads
         {
-            for (var x = -4.75f; x < 5f; x += 0.5f)
+            for (var x = 0; x < gridSize; x++)
             {
-                var color = new float4((x + 5f) / 10f, 0.4f, (y + 5f) / 10f, 0.5f);
-                Renderer2D.DrawQuad(new float2(x, y), new float2(0.45f, 0.45f), color);
+                var posX = startOffset + (x * cellSize);
+                var posY = startOffset + (y * cellSize);
+
+                // Normalize x and y from [0, gridSize - 1] to [0.0, 1.0] for the color gradient
+                var u = (float)x / (gridSize - 1);
+                var v = (float)y / (gridSize - 1);
+                var color = new float4(u, 0.4f, v, 1f);
+
+                Renderer2D.DrawQuad(new float2(posX, posY), quadSize, color);
             }
         }
 
-        Renderer2D.DrawRotatedQuad(new float2(1f, 0f), new float2(0.8f, 0.8f), -float.DegreesToRadians(45f) + _rotation, new float4(0.8f, 0.2f, 0.3f, 1f));
-        Renderer2D.DrawQuad(new float2(-1f, 0f), new float2(0.8f, 0.8f), new float4(0.2f, 0.3f, 0.8f, 1f));
+
+        //Renderer2D.DrawRotatedQuad(new float2(1f, 0f), new float2(0.8f, 0.8f), -float.DegreesToRadians(45f) + _rotation, new float4(0.8f, 0.2f, 0.3f, 1f));
+        //Renderer2D.DrawQuad(new float2(-1f, 0f), new float2(0.8f, 0.8f), new float4(0.2f, 0.3f, 0.8f, 1f));
 
         Renderer2D.EndScene();
     }
@@ -85,6 +101,24 @@ public class SandboxLayer : Layer
         ImGui.Text($"Quads: {stats.QuadCount}");
         ImGui.Text($"Vertices: {stats.VertexCount}");
         ImGui.Text($"Indices: {stats.IndexCount}");
+        ImGui.End();
+
+        var cameraInfo = _cameraController.Info;
+
+        ImGui.Begin("Camera Info"u8);
+
+        ImGui.Text($"Position: ({cameraInfo.Position.X:F2}, {cameraInfo.Position.Y:F2})");
+        ImGui.Text($"Rotation: {cameraInfo.Rotation:F1}°");
+        ImGui.Text($"Zoom level: {cameraInfo.ZoomLevel:F2}");
+        ImGui.Text($"Aspect ratio: {cameraInfo.AspectRatio:F2}");
+
+        ImGui.Separator();
+
+        ImGui.Text($"Min zoom: {cameraInfo.MinZoom:F2}");
+        ImGui.Text($"Zoom step: {cameraInfo.ZoomStep:F2}");
+        ImGui.Text($"Rotation speed: {cameraInfo.RotationSpeed:F1}");
+        ImGui.Text($"Translation speed: {cameraInfo.TranslationSpeed:F1}");
+
         ImGui.End();
     }
 }

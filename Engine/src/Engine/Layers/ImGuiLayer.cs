@@ -53,7 +53,7 @@ public sealed class ImGuiLayer : Layer
         foreach (var layer in Application.Instance.Layers)
             layer.OnImGuiRender();
 
-        ImGui.ShowDemoWindow();
+        //ImGui.ShowDemoWindow();
 
         ImGui.Render();
         _rendererBackend.RenderDrawData(ImGui.GetDrawData(), Application.Instance.Renderer.CurrentCommandBuffer);

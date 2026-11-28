@@ -8,7 +8,7 @@ public class CameraController
     public readonly OrthographicCamera Camera;
 
     private float _minZoom = 0.25f;
-    private float _zoomStep = 0.25f;
+    private float _zoomStep = 2.5f;
     private float _rotationSpeed = 180f;
     private float _translationSpeed = 5f;
     private float _aspectRatio;
@@ -23,6 +23,30 @@ public class CameraController
             UpdateProjection();
         }
     } = 2.5f;
+
+    public CameraInfo Info => new() // FOR TESTING * DEBUGGING
+    {
+        MinZoom = _minZoom,
+        ZoomStep = _zoomStep,
+        RotationSpeed = _rotationSpeed,
+        TranslationSpeed = _translationSpeed,
+        AspectRatio = _aspectRatio,
+        Position = _position,
+        Rotation = _rotation,
+        ZoomLevel = _zoomLevel
+    };
+
+    public struct CameraInfo // FOR TESTING & DEBUGGING
+    {
+        public float MinZoom;
+        public float ZoomStep;
+        public float RotationSpeed;
+        public float TranslationSpeed;
+        public float AspectRatio;
+        public float2 Position;
+        public float Rotation;
+        public float ZoomLevel;
+    }
 
     public CameraController(float aspectRatio)
     {
