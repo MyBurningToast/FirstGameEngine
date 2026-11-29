@@ -93,9 +93,13 @@ public class SandboxLayer : Layer
         ImGui.Text($"Frame time: {Time.SmoothDeltaTime * 1000f:F2} ms");
         ImGui.Text($"FPS: {Time.SmoothFramesPerSecond:F0}");
 
-        var disabled = Renderer2D.DisableBatching;
-        if (ImGui.Checkbox("Disable batching"u8, ref disabled))
-            Renderer2D.DisableBatching = disabled;
+        var batching = Renderer2D.DisableBatching;
+        if (ImGui.Checkbox("Disable batching"u8, ref batching))
+            Renderer2D.DisableBatching = batching;
+
+        var culling = Renderer2D.DisableCulling;
+        if (ImGui.Checkbox("Disable culling"u8, ref culling))
+            Renderer2D.DisableCulling = culling;
 
         ImGui.Text($"Draw calls: {stats.DrawCalls}");
         ImGui.Text($"Quads: {stats.QuadCount}");
