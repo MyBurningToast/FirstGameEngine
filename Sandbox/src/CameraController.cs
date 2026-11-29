@@ -21,7 +21,7 @@ public class CameraController
     } = 5f;
 
     private float2 _position;
-    private float2 _deadzone = new(1f, 1f);
+    private float _deadzoneRadius = 1.5f;
 
     public CameraController(float aspectRatio)
     {
@@ -32,19 +32,13 @@ public class CameraController
     public void OnUpdate(Timestep ts, float2 playerPos)
     {
         var offset = playerPos - _position;
-        if (offset.X > _deadzone.X)
-            _position.X += offset.X - _deadzone.X;
-        else if (offset.X < -_deadzone.X)
-            _position.X += offset.X + _deadzone.X;
+        var distance = offset.Length();
 
-        if (offset.Y > _deadzone.Y)
-            _position.Y += offset.Y - _deadzone.Y;
-        else if (offset.Y < -_deadzone.Y)
-            _position.Y += offset.Y + _deadzone.Y;
-
-
-
-
+        if (distance > _deadzoneRadius)
+        {
+            var direction = float2.Normalize(offset);
+            _position += direction * (distance - _deadzoneRadius);
+        }
 
         Camera.Position = new float3(_position, 0f);
     }
