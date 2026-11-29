@@ -4,16 +4,7 @@ using Engine;
 using Engine.Events;
 using Engine.Renderer;
 
-public class Sandbox : Application
-{
-    const bool VSYNC = false;
-    public Sandbox() : base(VSYNC)
-    {
-        PushLayer(new SandboxLayer());
-    }
-}
-
-public class SandboxLayer : Layer
+public class Game : Layer
 {
     private readonly CameraController _cameraController;
     private Texture2D _checkerboardTexture;
@@ -24,7 +15,7 @@ public class SandboxLayer : Layer
     private const float PIXELS_PER_UNIT = 16f;
     private static float2 SpriteSize(Texture2D tex) => new float2(tex.Width, tex.Height) / PIXELS_PER_UNIT;
 
-    public SandboxLayer() : base("Sandbox")
+    public Game() : base("Sandbox")
     {
         var window = Application.Instance.Window;
         _cameraController = new CameraController((float)window.Width / window.Height);
@@ -137,3 +128,4 @@ public class SandboxLayer : Layer
         ImGui.End();
     }
 }
+
