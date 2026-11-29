@@ -1,6 +1,7 @@
 ﻿using Brutal.ImGuiApi;
 using Brutal.ImGuiApi.Backends;
 using Brutal.VulkanApi;
+using Engine.Events;
 
 namespace Engine;
 
@@ -11,6 +12,11 @@ public sealed class ImGuiLayer : Layer
     private VulkanBackend? _rendererBackend;
 
     public ImGuiLayer() : base("ImGuiLayer") { }
+
+    /// <summary>
+    /// When true, input that ImGui wants is marked handled.
+    /// </summary>
+    public bool BlockEvents { get; set; } = true;
 
     public override void OnAttach()
     {
@@ -43,6 +49,18 @@ public sealed class ImGuiLayer : Layer
         ImGui.DestroyContext(_context);
     }
 
+    public override void OnEvent(Event e)
+    {
+        if (!BlockEvents)
+            return;
+
+        var io = ImGui.GetIO();
+        if (e.IsInCategory(EventCategory.Mouse))
+            e.Handled |= io.WantCaptureMouse; // true on window hover
+        if (e.IsInCategory(EventCategory.Keyboard))
+            e.Handled |= io.WantCaptureKeyboard;
+    }
+
     public override void OnUpdate(Timestep ts)
     {
         _platformBackend!.NewFrame();
@@ -59,3 +77,4 @@ public sealed class ImGuiLayer : Layer
         _rendererBackend.RenderDrawData(ImGui.GetDrawData(), Application.Instance.Renderer.CurrentCommandBuffer);
     }
 }
+
