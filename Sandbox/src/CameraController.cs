@@ -8,7 +8,7 @@ public class CameraController
     public readonly OrthographicCamera Camera;
 
     private float _minZoom = 0.25f;
-    private float _zoomStep = 2.5f;
+    private float _zoomStep = 0.25f;
     private float _rotationSpeed = 180f;
     private float _translationSpeed = 5f;
     private float _aspectRatio;
@@ -22,7 +22,7 @@ public class CameraController
             field = MathF.Max(value, _minZoom);
             UpdateProjection();
         }
-    } = 2.5f;
+    } = 5f;
 
     public CameraInfo Info => new() // FOR TESTING * DEBUGGING
     {
@@ -56,23 +56,7 @@ public class CameraController
 
     public void OnUpdate(Timestep ts)
     {
-        // move on cameras local axes
-        var (sin, cos) = float.SinCos(float.DegreesToRadians(_rotation));
-        var right = new float2(cos, sin);
-        var up = new float2(-sin, cos);
-        var step = _translationSpeed * _zoomLevel * ts;
 
-        if (Input.IsKeyPressed(KeyCode.A)) _position -= right * step;
-        else if (Input.IsKeyPressed(KeyCode.D)) _position += right * step;
-
-        if (Input.IsKeyPressed(KeyCode.S)) _position -= up * step;
-        else if (Input.IsKeyPressed(KeyCode.W)) _position += up * step;
-
-        if (Input.IsKeyPressed(KeyCode.Q)) _rotation += _rotationSpeed * ts;
-        if (Input.IsKeyPressed(KeyCode.E)) _rotation -= _rotationSpeed * ts;
-        Camera.Rotation = _rotation;
-
-        Camera.Position = new float3(_position, 0f);
     }
 
     public void OnEvent(Event e)
