@@ -48,7 +48,7 @@ public class Game : Layer
         if (Input.IsKeyPressed(KeyCode.Escape)) Application.Instance.Shutdown();
 
         _player.OnUpdate(ts);
-        _cameraController.OnUpdate(ts);
+        _cameraController.OnUpdate(ts, _player.Position);
 
         Renderer2D.ResetStats();
         Renderer2D.BeginScene(_cameraController.Camera);
@@ -78,7 +78,6 @@ public class Game : Layer
             }
         }
 
-
         Renderer2D.DrawQuad(new float3(_player.Position, 0.1f), SpriteSize(_playerTexture), _playerTexture);
 
         Renderer2D.EndScene();
@@ -105,6 +104,10 @@ public class Game : Layer
         ImGui.Text($"Quads: {stats.QuadCount}");
         ImGui.Text($"Vertices: {stats.VertexCount}");
         ImGui.Text($"Indices: {stats.IndexCount}");
+        ImGui.End();
+
+        ImGui.Begin("Player"u8);
+        ImGui.Text($"Position: {_player.Position.X:F2}, {_player.Position.Y:F2}");
         ImGui.End();
     }
 }

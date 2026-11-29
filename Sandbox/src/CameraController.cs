@@ -9,11 +9,7 @@ public class CameraController
 
     private float _minZoom = 0.25f;
     private float _zoomStep = 0.25f;
-    private float _rotationSpeed = 180f;
-    private float _translationSpeed = 5f;
     private float _aspectRatio;
-    private float2 _position;
-    private float _rotation;
     private float _zoomLevel
     {
         get;
@@ -24,29 +20,8 @@ public class CameraController
         }
     } = 5f;
 
-    public CameraInfo Info => new() // FOR TESTING * DEBUGGING
-    {
-        MinZoom = _minZoom,
-        ZoomStep = _zoomStep,
-        RotationSpeed = _rotationSpeed,
-        TranslationSpeed = _translationSpeed,
-        AspectRatio = _aspectRatio,
-        Position = _position,
-        Rotation = _rotation,
-        ZoomLevel = _zoomLevel
-    };
-
-    public struct CameraInfo // FOR TESTING & DEBUGGING
-    {
-        public float MinZoom;
-        public float ZoomStep;
-        public float RotationSpeed;
-        public float TranslationSpeed;
-        public float AspectRatio;
-        public float2 Position;
-        public float Rotation;
-        public float ZoomLevel;
-    }
+    private float2 _position;
+    private float2 _deadzone = new(1f, 1f);
 
     public CameraController(float aspectRatio)
     {
@@ -54,9 +29,24 @@ public class CameraController
         Camera = new OrthographicCamera(-_aspectRatio * _zoomLevel, _aspectRatio * _zoomLevel, -_zoomLevel, _zoomLevel);
     }
 
-    public void OnUpdate(Timestep ts)
+    public void OnUpdate(Timestep ts, float2 playerPos)
     {
+        var offset = playerPos - _position;
+        if (offset.X > _deadzone.X)
+            _position.X += offset.X - _deadzone.X;
+        else if (offset.X < -_deadzone.X)
+            _position.X += offset.X + _deadzone.X;
 
+        if (offset.Y > _deadzone.Y)
+            _position.Y += offset.Y - _deadzone.Y;
+        else if (offset.Y < -_deadzone.Y)
+            _position.Y += offset.Y + _deadzone.Y;
+
+
+
+
+
+        Camera.Position = new float3(_position, 0f);
     }
 
     public void OnEvent(Event e)
