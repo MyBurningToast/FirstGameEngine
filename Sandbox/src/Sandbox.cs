@@ -18,6 +18,11 @@ public class SandboxLayer : Layer
     private readonly CameraController _cameraController;
     private Texture2D _checkerboardTexture;
     private float _rotation;
+    private Texture2D _playerTexture;
+    private float2 _playerPos;
+
+    private const float PIXELS_PER_UNIT = 16f;
+    private static float2 SpriteSize(Texture2D tex) => new float2(tex.Width, tex.Height) / PIXELS_PER_UNIT;
 
     public SandboxLayer() : base("Sandbox")
     {
@@ -29,11 +34,15 @@ public class SandboxLayer : Layer
     {
         RenderCommand.SetClearColor(new float4(0.1f, 0.1f, 0.1f, 1f));
         _checkerboardTexture = Texture2D.Load("assets/textures/checkerboard.png");
+
+        _playerTexture = Texture2D.Load("assets/textures/player.png");
+
     }
 
     public override void OnDetach()
     {
         _checkerboardTexture.Dispose();
+        _playerTexture.Dispose();
     }
 
     public override void OnEvent(Event e) => _cameraController.OnEvent(e);
@@ -78,6 +87,8 @@ public class SandboxLayer : Layer
 
         //Renderer2D.DrawRotatedQuad(new float2(1f, 0f), new float2(0.8f, 0.8f), -float.DegreesToRadians(45f) + _rotation, new float4(0.8f, 0.2f, 0.3f, 1f));
         //Renderer2D.DrawQuad(new float2(-1f, 0f), new float2(0.8f, 0.8f), new float4(0.2f, 0.3f, 0.8f, 1f));
+
+        Renderer2D.DrawQuad(new float3(_playerPos, 0.1f), SpriteSize(_playerTexture), _playerTexture);
 
         Renderer2D.EndScene();
     }
