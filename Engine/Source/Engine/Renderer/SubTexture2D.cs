@@ -5,12 +5,9 @@ namespace Engine.Renderer;
 /// <summary>One sprite from a sheet</summary>
 public sealed class SubTexture2D
 {
-    /// <summary>Source texture</summary>
-    public Texture2D Texture { get; }
-    /// <summary>Top left of the cell, (0, 0) is the top left of the texture</summary>
-    public float2 UvMin { get; }
-    /// <summary>Bottom right of the cell</summary>
-    public float2 UvMax { get; }
+    internal Texture2D Texture { get; } // source texture
+    internal float2 UvMin { get; } // top left of cell
+    internal float2 UvMax { get; } // bottom right of cell
 
     private SubTexture2D(Texture2D texture, float2 uvMin, float2 uvMax)
     {
@@ -19,7 +16,7 @@ public sealed class SubTexture2D
         UvMax = uvMax;
     }
 
-    /// <summary>One sprite from an evenly spaced sheet, row 0 is the top</summary>
+    /// <summary>One sprite from an evenly spaced sheet, (0,0) is the top left</summary>
     public static SubTexture2D FromGrid(Texture2D texture, int col, int row, int cellWidth, int cellHeight, int cellsWide = 1, int cellsTall = 1)
     {
         if (cellWidth <= 0 || cellHeight <= 0 || cellsWide <= 0 || cellsTall <= 0)
