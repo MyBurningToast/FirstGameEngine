@@ -22,7 +22,7 @@ public class Application : IDisposable
     public void PushLayer(Layer layer) => _layerStack.PushLayer(layer);
     public void PushOverlay(Layer layer) => _layerStack.PushOverlay(layer);
 
-    public Application(bool enableVsync)
+    public Application(bool enableVsync, WindowProps? props = null)
     {
         Instance = this;
         Log.Init(showSource: false);
@@ -40,7 +40,7 @@ public class Application : IDisposable
         // GLFW cant find BRUTALS vulkan loader by itself. touching it first loads it
         _ = Vulkan.GetInstanceProcAddr;
 
-        _window = new Window(OnEvent);
+        _window = new Window(OnEvent, props);
         Renderer = new VulkanContext(_window.Native, enableVsync);
         Renderer2D.Init();
 

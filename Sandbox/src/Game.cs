@@ -8,9 +8,9 @@ public class Game : Layer
 {
     private readonly CameraController _cameraController;
     private readonly Player _player;
+    private readonly NetworkTest _networkTest;
 
     private Texture2D _checkerboardTexture;
-    private float _rotation;
     private Texture2D _playerTexture;
 
     private const float PIXELS_PER_UNIT = 16f;
@@ -21,6 +21,7 @@ public class Game : Layer
         var window = Application.Instance.Window;
         _cameraController = new CameraController((float)window.Width / window.Height);
         _player = new();
+        _networkTest = new();
     }
 
     public override void OnAttach()
@@ -29,6 +30,8 @@ public class Game : Layer
         _checkerboardTexture = Texture2D.Load("assets/textures/checkerboard.png");
 
         _playerTexture = Texture2D.Load("assets/textures/player.png");
+
+        _networkTest.Init(12345);
 
     }
 
@@ -81,6 +84,8 @@ public class Game : Layer
         Renderer2D.DrawQuad(new float3(_player.Position, 0.1f), SpriteSize(_playerTexture), _playerTexture);
 
         Renderer2D.EndScene();
+
+        _networkTest.Update(_player.Position);
     }
 
     public override void OnImGuiRender()
