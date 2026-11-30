@@ -1,65 +1,20 @@
-﻿using Brutal.Numerics;
-using Brutal.RakNetApi;
-using Engine;
+﻿using Brutal.RakNetApi;
 using System.Runtime.InteropServices;
 using System.Text;
 
-public class NetworkTest
-{
-    public struct PlayerState { public float2 Position; }
-    private PlayerState _playerState;
-    private Net _net = new();
-
-    public void Init(ushort port)
-    {
-
-        _net.Register<PlayerState>(PacketReliability.UnreliableSequenced);
-
-        _net.OnPlayerJoined += SpawnPlayer;
-        _net.OnPlayerLeft += DespawnPlayer;
-        _net.Connected += () => Log.Client.Info("Connected to server");
-        _net.Disconnected += () => Log.Client.Info("Lost connection to server");
-        _net.ConnectionFailed += () => Log.Client.Info("Could not connect");
-
-        _net.Handle<PlayerState>((from, msg) => Log.Client.Info($"{from.Value} moves {msg.Position}"));
-
-        _net.StartHost(port);
-    }
-
-    public void Update(float2 playerPos)
-    {
-        _net.Poll();
-        if (_net.IsClient)
-        {
-            if (playerPos != _playerState.Position)
-            {
-                _playerState.Position = playerPos;
-                _net.SendToServer(_playerState);
-            }
-        }
-    }
-
-    private void SpawnPlayer(ConnectionId id)
-    {
-        Log.Client.Info($"Player {id.Value} joined");
-    }
-
-    private void DespawnPlayer(ConnectionId id)
-    {
-        Log.Client.Info($"Player {id.Value} left");
-    }
-}
+namespace Engine;
 
 public readonly record struct ConnectionId(ulong Value);
 
-public unsafe class Net : IDisposable
+public unsafe class Network : IDisposable
 {
     const byte USER_BASE = (byte)DefaultMessageIDTypes.UserPacketEnum;
     const PacketPriority PRIORITY = PacketPriority.HighPriority;
+    const uint SHUTDOWN_BLOCK_MS = 300;
 
-    public event Action<ConnectionId>? OnPlayerJoined;
-    public event Action<ConnectionId>? OnPlayerLeft;
-    public event Action? Connected; // client only: we got accepted
+    public event Action<ConnectionId>? PeerConnected; // server only: a client connected
+    public event Action<ConnectionId>? PeerDisconnected; // server only: someone left or timed out
+    public event Action? Connected; // client only: the server accepted this client
     public event Action? Disconnected; // client only: connection lost or closed
     public event Action? ConnectionFailed; // client only: server unreachable or full
 
@@ -68,8 +23,10 @@ public unsafe class Net : IDisposable
     public bool IsServer => !_server.IsNull();
     public bool IsClient => !_client.IsNull();
     public bool IsHost => IsServer && IsClient;
+    public bool IsConnected => _clientConnected; // client only: accepted by the server and still connected
 
-    private delegate void RawHandler(ConnectionId from, ReadOnlySpan<byte> payload);
+    private delegate void ServerHandler(ConnectionId from, ReadOnlySpan<byte> payload);
+    private delegate void ClientHandler(ReadOnlySpan<byte> payload);
 
     private class MessageInfo
     {
@@ -77,24 +34,26 @@ public unsafe class Net : IDisposable
         public int Size;
         public PacketReliability Reliability;
         public byte Channel;
-        public RawHandler? Handler;
+        public ServerHandler? OnServer; // runs on the server when a client sends this
+        public ClientHandler? OnClient; // runs on a client when the server sends this
     }
 
     private readonly Dictionary<Type, MessageInfo> _byType = [];
     private readonly List<MessageInfo> _byId = []; // index = Id - USER_BASE
 
-    // server side: who is connected, id and address to send to
-    private readonly Dictionary<ulong, SystemAddress> _players = [];
+    // server side: who is connected, id -> address to send to
+    private readonly Dictionary<ulong, SystemAddress> _peers = [];
 
-    // client side: the server we are connected to
+    // client side: the server this client is connected to
     private SystemAddress _serverAddress;
     private ConnectionId _serverId;
     private bool _clientConnected;
 
+    // ids are set in call order, so every peer has to register the same messages in the same order
     public void Register<T>(PacketReliability reliability, byte channel = 0) where T : unmanaged
     {
         if (_byType.ContainsKey(typeof(T)))
-            throw new InvalidCastException($"{typeof(T).Name} is already registered");
+            throw new InvalidOperationException($"{typeof(T).Name} is already registered");
 
         var id = USER_BASE + _byId.Count;
         if (id > byte.MaxValue)
@@ -111,7 +70,7 @@ public unsafe class Net : IDisposable
         _byType.Add(typeof(T), info);
         _byId.Add(info);
 
-        Log.Client.Debug($"Registed {typeof(T)}");
+        Log.Core.Debug($"Registered message {typeof(T).Name} (id {info.Id})");
     }
 
     private MessageInfo GetInfo<T>()
@@ -121,15 +80,25 @@ public unsafe class Net : IDisposable
         return info;
     }
 
-    public void Handle<T>(Action<ConnectionId, T> handler) where T : unmanaged
+    /// <summary>Runs on the server when a client sends a <typeparamref name="T"/></summary>
+    public void OnServerReceive<T>(Action<ConnectionId, T> handler) where T : unmanaged
     {
         var info = GetInfo<T>();
-        if (info.Handler != null)
-            throw new InvalidOperationException($"{typeof(T).Name} already has a handler");
-        info.Handler = (from, payload) => handler(from, MemoryMarshal.Read<T>(payload));
+        if (info.OnServer != null)
+            throw new InvalidOperationException($"{typeof(T).Name} already has a server handler");
+        info.OnServer = (from, payload) => handler(from, MemoryMarshal.Read<T>(payload));
     }
 
-    public void StartServer(ushort port, ushort maxPlayers = 3)
+    /// <summary>Runs on a client when the server sends a <typeparamref name="T"/></summary>
+    public void OnClientReceive<T>(Action<T> handler) where T : unmanaged
+    {
+        var info = GetInfo<T>();
+        if (info.OnClient != null)
+            throw new InvalidOperationException($"{typeof(T).Name} already has a client handler");
+        info.OnClient = payload => handler(MemoryMarshal.Read<T>(payload));
+    }
+
+    public void StartServer(ushort port, ushort maxPlayers = 4)
     {
         if (IsServer)
             throw new InvalidOperationException("Server already started");
@@ -144,7 +113,7 @@ public unsafe class Net : IDisposable
         }
         _server.SetMaximumIncomingConnections(maxPlayers);
 
-        Log.Client.Info("Server started");
+        Log.Core.Info($"Server listening on port {port} (max {maxPlayers} connections)");
     }
 
     public void StartClient(string host, ushort port)
@@ -161,17 +130,17 @@ public unsafe class Net : IDisposable
             throw new InvalidOperationException($"Client failed to start: {result}");
         }
 
-        var attempt = _client.Connect(Encoding.UTF8.GetBytes(host), port, default, null);
+        var attempt = _client.Connect(Encoding.UTF8.GetBytes(host + '\0'), port, default, null);
         if (attempt != ConnectionAttemptResult.ConnectionAttemptStarted)
         {
             _client.Dispose();
             throw new InvalidOperationException($"Could not connect to {host}:{port}: {attempt}");
         }
 
-        Log.Client.Info($"Client started & connected to {host}:{port}");
+        Log.Core.Info($"Connecting to {host}:{port}...");
     }
 
-    public void StartHost(ushort port, ushort maxPlayers = 3)
+    public void StartHost(ushort port, ushort maxPlayers = 4)
     {
         StartServer(port, maxPlayers);
         StartClient("127.0.0.1", port); // connect to server over loopback
@@ -179,18 +148,19 @@ public unsafe class Net : IDisposable
 
     public void Dispose()
     {
-        const uint BLOCK_DURATION = 300;
+        if (IsClient || IsServer) Log.Core.Info("Shutting down network");
+
         if (IsClient)
         {
-            _client.Shutdown(BLOCK_DURATION);
+            _client.Shutdown(SHUTDOWN_BLOCK_MS);
             _client.Dispose();
         }
         if (IsServer)
         {
-            _server.Shutdown(BLOCK_DURATION);
+            _server.Shutdown(SHUTDOWN_BLOCK_MS);
             _server.Dispose();
         }
-        _players.Clear();
+        _peers.Clear();
         _clientConnected = false;
     }
 
@@ -202,7 +172,6 @@ public unsafe class Net : IDisposable
         buffer[0] = info.Id;
         MemoryMarshal.Write(buffer[1..], in message);
 
-        Log.Client.Trace($"Sending from {peer} to {target}: {message}");
         peer.Send(buffer, PRIORITY, info.Reliability, info.Channel, target, broadcast);
     }
 
@@ -218,7 +187,7 @@ public unsafe class Net : IDisposable
     {
         if (!IsServer)
             throw new InvalidOperationException("Not a server");
-        if (!_players.TryGetValue(player.Value, out var address))
+        if (!_peers.TryGetValue(player.Value, out var address))
             throw new ArgumentException($"Player {player.Value} is not connected");
 
         Send(_server, message, new AddressOrGUID(address), false);
@@ -230,6 +199,17 @@ public unsafe class Net : IDisposable
             throw new InvalidOperationException("Not a server");
 
         Send(_server, message, new AddressOrGUID(SystemAddress.UNASSIGNED_SYSTEM_ADDRESS), true);
+    }
+
+    public void SendToAllExcept<T>(ConnectionId except, T message) where T : unmanaged
+    {
+        if (!IsServer)
+            throw new InvalidOperationException("Not a server");
+        if (!_peers.TryGetValue(except.Value, out var address))
+            throw new ArgumentException($"Peer {except.Value} is not connected");
+
+        // with broadcast on, the target is who NOT to send to
+        Send(_server, message, new AddressOrGUID(address), true);
     }
 
     public void Poll()
@@ -249,21 +229,25 @@ public unsafe class Net : IDisposable
 
                 if (id >= USER_BASE)
                 {
-                    Dispatch(p, from);
+                    Dispatch(p, from, onServer: true);
                     continue;
                 }
 
                 switch ((DefaultMessageIDTypes)id)
                 {
                     case DefaultMessageIDTypes.NewIncomingConnection:
-                        _players[from.Value] = p->SystemAddress;
-                        OnPlayerJoined?.Invoke(from);
+                        _peers[from.Value] = p->SystemAddress;
+                        Log.Core.Info($"Peer {from.Value} connected");
+                        PeerConnected?.Invoke(from);
                         break;
 
                     case DefaultMessageIDTypes.DisconnectionNotification:
                     case DefaultMessageIDTypes.ConnectionLost:
-                        if (_players.Remove(from.Value))
-                            OnPlayerLeft?.Invoke(from);
+                        if (_peers.Remove(from.Value))
+                        {
+                            Log.Core.Info($"Peer {from.Value} disconnected");
+                            PeerDisconnected?.Invoke(from);
+                        }
                         break;
                 }
             }
@@ -284,7 +268,7 @@ public unsafe class Net : IDisposable
 
                 if (id >= USER_BASE)
                 {
-                    Dispatch(p, _serverId);
+                    Dispatch(p, _serverId, onServer: false);
                     continue;
                 }
 
@@ -294,17 +278,20 @@ public unsafe class Net : IDisposable
                         _serverAddress = p->SystemAddress;
                         _serverId = new ConnectionId(p->Guid.G);
                         _clientConnected = true;
+                        Log.Core.Info("Connected to server");
                         Connected?.Invoke();
                         break;
 
                     case DefaultMessageIDTypes.DisconnectionNotification:
                     case DefaultMessageIDTypes.ConnectionLost:
                         _clientConnected = false;
+                        Log.Core.Warn("Disconnected from server");
                         Disconnected?.Invoke();
                         break;
 
                     case DefaultMessageIDTypes.ConnectionAttemptFailed:
                     case DefaultMessageIDTypes.NoFreeIncomingConnections:
+                        Log.Core.Warn("Could not connect, server unreachable or full");
                         ConnectionFailed?.Invoke();
                         break;
                 }
@@ -316,31 +303,41 @@ public unsafe class Net : IDisposable
         }
     }
 
-    private void Dispatch(Packet* p, ConnectionId from)
+    private void Dispatch(Packet* p, ConnectionId from, bool onServer)
     {
         var index = p->Data[0] - USER_BASE;
         if (index >= _byId.Count)
         {
-            Log.Client.Error($"Dropped packet with unknown id {p->Data[0]} from {from.Value}");
+            Log.Core.Warn($"Dropped packet with unknown id {p->Data[0]} from {from.Value}");
             return;
         }
 
         var info = _byId[index];
         var payload = new ReadOnlySpan<byte>(p->Data + 1, (int)p->Length - 1);
 
-
         if (payload.Length != info.Size)
         {
-            Log.Client.Error($"Dropped packet id {info.Id} from {from.Value}, expected {info.Size} bytes but got {payload.Length}");
+            Log.Core.Warn($"Dropped packet id {info.Id} from {from.Value}, expected {info.Size} bytes but got {payload.Length}");
             return;
         }
 
-        if (info.Handler == null)
+        if (onServer)
         {
-            Log.Client.Error($"Dropped packet id {info.Id} from {from.Value}, no handler on this side");
-            return;
+            if (info.OnServer == null)
+            {
+                Log.Core.Warn($"Dropped packet id {info.Id} from {from.Value}, no server handler");
+                return;
+            }
+            info.OnServer(from, payload);
         }
-
-        info.Handler(from, payload);
+        else
+        {
+            if (info.OnClient == null)
+            {
+                Log.Core.Warn($"Dropped packet id {info.Id} from server, no client handler");
+                return;
+            }
+            info.OnClient(payload);
+        }
     }
 }

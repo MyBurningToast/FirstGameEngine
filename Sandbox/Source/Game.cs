@@ -8,20 +8,23 @@ public class Game : Layer
 {
     private readonly CameraController _cameraController;
     private readonly Player _player;
-    private readonly NetworkTest _networkTest;
+    private readonly RemotePlayers _remotePlayers;
+    private readonly LaunchOptions _options;
 
     private Texture2D _checkerboardTexture;
     private Texture2D _playerTexture;
 
     private const float PIXELS_PER_UNIT = 16f;
+    private static readonly float4 _remoteTint = new(1f, 0.6f, 0.6f, 1f);
     private static float2 SpriteSize(Texture2D tex) => new float2(tex.Width, tex.Height) / PIXELS_PER_UNIT;
 
-    public Game() : base("Sandbox")
+    public Game(LaunchOptions options) : base("Sandbox")
     {
+        _options = options;
         var window = Application.Instance.Window;
         _cameraController = new CameraController((float)window.Width / window.Height);
         _player = new();
-        _networkTest = new();
+        _remotePlayers = new(Application.Instance.Network);
     }
 
     public override void OnAttach()
@@ -31,8 +34,13 @@ public class Game : Layer
 
         _playerTexture = Texture2D.Load("assets/textures/player.png");
 
-        _networkTest.Init(12345);
-
+        // messages have been registered by now, safe to start
+        var net = Application.Instance.Network;
+        switch (_options.Mode)
+        {
+            case NetMode.Host: net.StartHost(_options.Port); break;
+            case NetMode.Join: net.StartClient(_options.Address, _options.Port); break;
+        }
     }
 
     public override void OnDetach()
@@ -51,6 +59,7 @@ public class Game : Layer
         if (Input.IsKeyPressed(KeyCode.Escape)) Application.Instance.Shutdown();
 
         _player.OnUpdate(ts);
+        _remotePlayers.OnUpdate(ts, _player.Position);
         _cameraController.OnUpdate(ts, _player.Position);
 
         Renderer2D.ResetStats();
@@ -81,15 +90,16 @@ public class Game : Layer
             }
         }
 
+        foreach (var remote in _remotePlayers.All)
+            Renderer2D.DrawQuad(new float3(remote.Shown, 0.1f), SpriteSize(_playerTexture), _playerTexture, tint: _remoteTint);
+
         Renderer2D.DrawQuad(new float3(_player.Position, 0.1f), SpriteSize(_playerTexture), _playerTexture);
 
         Renderer2D.EndScene();
-
-        _networkTest.Update(_player.Position);
     }
 
     public override void OnImGuiRender()
-    { 
+    {
         var stats = Renderer2D.Stats;
 
         ImGui.Begin("Renderer2D Stats"u8);
@@ -113,6 +123,13 @@ public class Game : Layer
 
         ImGui.Begin("Player"u8);
         ImGui.Text($"Position: {_player.Position.X:F2}, {_player.Position.Y:F2}");
+        ImGui.End();
+
+        var net = Application.Instance.Network;
+        ImGui.Begin("Network"u8);
+        ImGui.Text($"Mode: {_options.Mode}");
+        ImGui.Text($"Connected: {net.IsConnected}");
+        ImGui.Text($"Remote players: {_remotePlayers.Count}");
         ImGui.End();
     }
 }

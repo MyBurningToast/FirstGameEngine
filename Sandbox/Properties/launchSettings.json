@@ -1,0 +1,15 @@
+{
+  "profiles": {
+    "Offline": {
+      "commandName": "Project"
+    },
+    "Host": {
+      "commandName": "Project",
+      "commandLineArgs": "--host 12345"
+    },
+    "Client": {
+      "commandName": "Project",
+      "commandLineArgs": "--join 127.0.0.1 12345"
+    }
+  }
+}

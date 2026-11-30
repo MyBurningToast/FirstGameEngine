@@ -13,6 +13,7 @@ public class Application : IDisposable
 
     public Window Window => _window;
     public VulkanContext Renderer { get; }
+    public Network Network { get; } = new();
 
     private readonly Window _window;
     private bool _running = true;
@@ -74,6 +75,7 @@ public class Application : IDisposable
             lastFrame = now;
 
             Time.Update(deltaTime);
+            Network.Poll();
 
             if (!Renderer.BeginFrame())
                 continue;
@@ -103,6 +105,7 @@ public class Application : IDisposable
         var sw = Stopwatch.StartNew();
 
         _layerStack.Clear();
+        Network.Dispose();
         Renderer2D.Shutdown();
         Texture2D.ReleaseSharedResources();
         Renderer.Dispose();
