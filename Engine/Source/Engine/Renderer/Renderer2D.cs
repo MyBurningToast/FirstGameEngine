@@ -62,6 +62,8 @@ public static class Renderer2D
     private static Aabb2D _visibleAabb;
 
     private static readonly float4 _white = new(1f, 1f, 1f, 1f);
+    private static readonly float2 _uvMin = new(0f, 0f);
+    private static readonly float2 _uvOne = new(1f, 1f);
 
     public static void Init()
     {
@@ -132,27 +134,39 @@ public static class Renderer2D
 
     public static void DrawQuad(float2 position, float2 size, float4 color) => DrawQuad(new float3(position, 0f), size, color);
 
-    public static void DrawQuad(float3 position, float2 size, float4 color) => Draw(position, size, 0f, _whiteTexture, 1f, color);
+    public static void DrawQuad(float3 position, float2 size, float4 color) => Draw(position, size, 0f, _whiteTexture, _uvMin, _uvOne, color);
 
     public static void DrawQuad(float2 position, float2 size, Texture2D texture, float tilingFactor = 1f, float4? tint = null) =>
         DrawQuad(new float3(position, 0f), size, texture, tilingFactor, tint);
 
     public static void DrawQuad(float3 position, float2 size, Texture2D texture, float tilingFactor = 1f, float4? tint = null) =>
-        Draw(position, size, 0f, texture, tilingFactor, tint ?? _white);
+        Draw(position, size, 0f, texture, _uvMin, new float2(tilingFactor, tilingFactor), tint ?? _white);
+
+    public static void DrawQuad(float2 position, float2 size, SubTexture2D sub, float4? tint = null) =>
+        DrawQuad(new float3(position, 0f), size, sub, tint);
+
+    public static void DrawQuad(float3 position, float2 size, SubTexture2D sub, float4? tint = null) =>
+        Draw(position, size, 0f, sub.Texture, sub.UvMin, sub.UvMax, tint ?? _white);
 
     public static void DrawRotatedQuad(float2 position, float2 size, float rotation, float4 color) =>
         DrawRotatedQuad(new float3(position, 0f), size, rotation, color);
 
     public static void DrawRotatedQuad(float3 position, float2 size, float rotation, float4 color) =>
-        Draw(position, size, rotation, _whiteTexture, 1f, color);
+        Draw(position, size, rotation, _whiteTexture, _uvMin, _uvOne, color);
 
     public static void DrawRotatedQuad(float2 position, float2 size, float rotation, Texture2D texture, float tilingFactor = 1f, float4? tint = null) =>
         DrawRotatedQuad(new float3(position, 0f), size, rotation, texture, tilingFactor, tint);
 
     public static void DrawRotatedQuad(float3 position, float2 size, float rotation, Texture2D texture, float tilingFactor = 1f, float4? tint = null) =>
-        Draw(position, size, rotation, texture, tilingFactor, tint ?? _white);
+        Draw(position, size, rotation, texture, _uvMin, new float2(tilingFactor, tilingFactor), tint ?? _white);
 
-    private static void Draw(float3 position, float2 size, float rotation, Texture2D texture, float tilingFactor, float4 color)
+    public static void DrawRotatedQuad(float2 position, float2 size, float rotation, SubTexture2D sub, float4? tint = null) =>
+        DrawRotatedQuad(new float3(position, 0f), size, rotation, sub, tint);
+
+    public static void DrawRotatedQuad(float3 position, float2 size, float rotation, SubTexture2D sub, float4? tint = null) =>
+        Draw(position, size, rotation, sub.Texture, sub.UvMin, sub.UvMax, tint ?? _white);
+
+    private static void Draw(float3 position, float2 size, float rotation, Texture2D texture, float2 uvMin, float2 uvMax, float4 color)
     {
         // View frustum culling
         if (!IsVisible(Aabb2D.ForQuad(new float2(position.X, position.Y), size, rotation)))
@@ -196,12 +210,11 @@ public static class Renderer2D
             c3 = Rotate(-half.X, half.Y);
         }
 
-        // (0, 0) is the top left of the texture, so the bottom of the quad has v = 1
         var i = _frameVertexCount;
-        _vertices[i + 0] = new QuadVertex { Position = new float3(position.X + c0.X, position.Y + c0.Y, position.Z), Color = color, TexCoord = new float2(0f, tilingFactor) };
-        _vertices[i + 1] = new QuadVertex { Position = new float3(position.X + c1.X, position.Y + c1.Y, position.Z), Color = color, TexCoord = new float2(tilingFactor, tilingFactor) };
-        _vertices[i + 2] = new QuadVertex { Position = new float3(position.X + c2.X, position.Y + c2.Y, position.Z), Color = color, TexCoord = new float2(tilingFactor, 0f) };
-        _vertices[i + 3] = new QuadVertex { Position = new float3(position.X + c3.X, position.Y + c3.Y, position.Z), Color = color, TexCoord = new float2(0f, 0f) };
+        _vertices[i + 0] = new QuadVertex { Position = new float3(position.X + c0.X, position.Y + c0.Y, position.Z), Color = color, TexCoord = new float2(uvMin.X, uvMax.Y) };
+        _vertices[i + 1] = new QuadVertex { Position = new float3(position.X + c1.X, position.Y + c1.Y, position.Z), Color = color, TexCoord = new float2(uvMax.X, uvMax.Y) };
+        _vertices[i + 2] = new QuadVertex { Position = new float3(position.X + c2.X, position.Y + c2.Y, position.Z), Color = color, TexCoord = new float2(uvMax.X, uvMin.Y) };
+        _vertices[i + 3] = new QuadVertex { Position = new float3(position.X + c3.X, position.Y + c3.Y, position.Z), Color = color, TexCoord = new float2(uvMin.X, uvMin.Y) };
 
         _frameVertexCount += 4;
         _quadCount++;
