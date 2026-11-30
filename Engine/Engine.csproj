@@ -1,28 +1,29 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <OutputType>Library</OutputType>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
-  </PropertyGroup>
-	
-  <ItemGroup>
-	<PackageReference Include="Ahwoo.Brutal.Vulkan" Version="*" />
-	<PackageReference Include="Ahwoo.Brutal.Vulkan.Abstractions" Version="*" />
-	<PackageReference Include="Ahwoo.Brutal.Glfw" Version="*" />
-	<PackageReference Include="Ahwoo.Brutal.Core" Version="*" />
-	<PackageReference Include="Ahwoo.Brutal.Numerics" Version="*" />
-	<PackageReference Include="Ahwoo.Brutal.ImGui" Version="*" />
-	<PackageReference Include="Ahwoo.Brutal.ImGui.Backends" Version="*" />
-    <PackageReference Include="Ahwoo.Brutal.Vulkan.Vma" Version="*" />
-    <PackageReference Include="Ahwoo.Brutal.ShaderC" Version="*" />
-	<PackageReference Include="Ahwoo.Brutal.Stb" Version="*" />
-  </ItemGroup>
-	
-  <ItemGroup>
-	<EmbeddedResource Include="Shaders\*" LogicalName="Shaders/%(Filename)%(Extension)" />
-  </ItemGroup>
+    <PropertyGroup>
+        <OutputType>Library</OutputType>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Ahwoo.Brutal.Vulkan" Version="*" />
+        <PackageReference Include="Ahwoo.Brutal.Vulkan.Abstractions" Version="*" />
+        <PackageReference Include="Ahwoo.Brutal.Glfw" Version="*" />
+        <PackageReference Include="Ahwoo.Brutal.Core" Version="*" />
+        <PackageReference Include="Ahwoo.Brutal.Numerics" Version="*" />
+        <PackageReference Include="Ahwoo.Brutal.ImGui" Version="*" />
+        <PackageReference Include="Ahwoo.Brutal.ImGui.Backends" Version="*" />
+        <PackageReference Include="Ahwoo.Brutal.Vulkan.Vma" Version="*" />
+        <PackageReference Include="Ahwoo.Brutal.ShaderC" Version="*" />
+        <PackageReference Include="Ahwoo.Brutal.Stb" Version="*" />
+        <PackageReference Include="Ahwoo.BRUTAL.RakNet" Version="2026.10.3" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <EmbeddedResource Include="Shaders\*" LogicalName="Shaders/%(Filename)%(Extension)" />
+    </ItemGroup>
 
 </Project>
