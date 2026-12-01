@@ -20,7 +20,7 @@ public sealed unsafe class Texture2D
     private static readonly Dictionary<string, Texture2D> _cache = []; // full path -> texture
 
     internal bool Destroyed { get; private set; }
-    private string _cachePath;
+    private string? _cachePath; // null for textures made with Create() instead of Load()
 
     private readonly DeviceEx _device;
     private readonly ImageEx _image;
