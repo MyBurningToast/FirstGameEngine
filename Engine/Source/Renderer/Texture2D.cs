@@ -66,6 +66,19 @@ public sealed unsafe class Texture2D
         return texture;
     }
 
+    /// <summary>Loads an image from encoded image data in memory. Not cached, free it with <see cref="Unload(Texture2D)"/></summary>
+    public static Texture2D LoadFromMemory(ReadOnlySpan<byte> data, string name = "Texture")
+    {
+        using var image = Stb.LoadFromMemory(data, 4); // 4 will always give RGBA
+        if (image.IsNull())
+        {
+            Stb.TryGetFailureReason(out var reason);
+            throw new InvalidOperationException($"Could not load texture '{name}': {reason}");
+        }
+
+        return Create(image.Width, image.Height, image.AsSpan(), name);
+    }
+
     /// <summary>Creates a texture from tightly packed 8-bit RGBA pixels</summary>
     public static Texture2D Create(int width, int height, ReadOnlySpan<byte> rgbaPixels, string name = "Texture")
     {

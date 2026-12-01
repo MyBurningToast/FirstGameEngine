@@ -24,6 +24,7 @@
 
     <ItemGroup>
         <EmbeddedResource Include="Shaders\*" LogicalName="Shaders/%(Filename)%(Extension)" />
+        <EmbeddedResource Include="Assets\**\*" LogicalName="Assets/%(RecursiveDir)%(Filename)%(Extension)" />
     </ItemGroup>
 
     <ItemGroup>

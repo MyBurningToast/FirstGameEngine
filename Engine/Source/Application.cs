@@ -15,15 +15,17 @@ public class Application : IDisposable
 
     private readonly Window _window;
     private bool _running = true;
+    private readonly SplashScreen _splash;
 
     private readonly LayerStack _layerStack = new();
     internal IReadOnlyList<Layer> Layers => _layerStack.Layers;
     public void PushLayer(Layer layer) => _layerStack.PushLayer(layer);
     public void PushOverlay(Layer layer) => _layerStack.PushOverlay(layer);
 
-    public Application(bool enableVsync, WindowProps? props = null)
+    public Application(bool enableVsync, WindowProps? props = null, SplashProps? splash = null)
     {
         Instance = this;
+        _splash = new SplashScreen(splash);
         Log.Init(showSource: false);
         Log.Core.Info("Application starting...");
 
@@ -52,6 +54,10 @@ public class Application : IDisposable
         new EventDispatcher(e).Dispatch<WindowCloseEvent>(OnWindowClose);
         //Log.Core.Trace(e.ToString());
 
+        // The game doesn't get input until the splash is done
+        if (_splash.IsActive && e.IsInCategory(EventCategory.Input))
+            return;
+
         var layers = _layerStack.Layers;
         for (var i = layers.Count - 1; i >= 0; i--)
         {
@@ -63,6 +69,7 @@ public class Application : IDisposable
     public virtual void Run()
     {
         Log.Core.Info($"Startup took {_startup.ElapsedMilliseconds} ms");
+        _splash.Begin();
         var lastFrame = Stopwatch.GetTimestamp();
         while (_running)
         {
@@ -72,14 +79,22 @@ public class Application : IDisposable
             var deltaTime = new Timestep((float)Stopwatch.GetElapsedTime(lastFrame, now).TotalSeconds);
             lastFrame = now;
 
-            Time.Update(deltaTime);
             Network.Poll();
 
             if (!Renderer.BeginFrame())
                 continue;
 
-            foreach (var layer in _layerStack.Layers)
-                layer.OnUpdate(deltaTime);
+            if (_splash.IsActive)
+            {
+                // no layer runs and Time doesnt advance until the logo has been shown
+                _splash.OnUpdate(deltaTime);
+            }
+            else
+            {
+                Time.Update(deltaTime);
+                foreach (var layer in _layerStack.Layers)
+                    layer.OnUpdate(deltaTime);
+            }
 
             Renderer.EndFrame();
         }
