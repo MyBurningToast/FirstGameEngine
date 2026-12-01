@@ -1,9 +1,7 @@
 ﻿using Brutal.GlfwApi;
 using Brutal.Numerics;
-using Engine;
-using Engine.Events;
 
-namespace Engine;
+namespace ToastEngine;
 
 public record WindowProps(string Title = "App", int Width = 1280, int Height = 720);
 

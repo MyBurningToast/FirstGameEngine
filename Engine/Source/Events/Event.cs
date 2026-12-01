@@ -1,4 +1,4 @@
-﻿namespace Engine.Events;
+﻿namespace ToastEngine;
 
 // events are blocking for now, they get dispatched and handled immediately
 public enum EventType

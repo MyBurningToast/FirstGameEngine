@@ -1,9 +1,8 @@
 ﻿using Brutal.ImGuiApi;
 using Brutal.ImGuiApi.Backends;
 using Brutal.VulkanApi;
-using Engine.Events;
 
-namespace Engine;
+namespace ToastEngine;
 
 public sealed class ImGuiLayer : Layer
 {

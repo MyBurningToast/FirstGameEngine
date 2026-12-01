@@ -1,4 +1,4 @@
-﻿namespace Engine;
+﻿namespace ToastEngine;
 
 public readonly record struct Timestep(float Seconds)
 {

@@ -3,7 +3,7 @@ using Brutal.VulkanApi;
 using Brutal.VulkanApi.Abstractions;
 using System.Drawing;
 
-namespace Engine.Renderer;
+namespace ToastEngine;
 
 // TODO: staging uploads (currently only host visable)
 internal sealed class GpuBuffer : IDisposable

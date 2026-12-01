@@ -1,6 +1,4 @@
-﻿using Engine.Events;
-
-namespace Engine;
+﻿namespace ToastEngine;
 
 /// <summary>
 /// Inherit from this and override what you need. Add it to the layerstack with <see cref="Application.PushLayer"/>

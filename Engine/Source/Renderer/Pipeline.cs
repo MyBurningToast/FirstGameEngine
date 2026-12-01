@@ -2,7 +2,7 @@
 using Brutal.VulkanApi;
 using Brutal.VulkanApi.Abstractions;
 
-namespace Engine.Renderer;
+namespace ToastEngine;
 
 public sealed unsafe class Pipeline : IDisposable
 {

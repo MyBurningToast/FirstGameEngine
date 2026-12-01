@@ -1,10 +1,8 @@
 ﻿using Brutal.GlfwApi;
 using Brutal.VulkanApi;
-using Engine.Events;
-using Engine.Renderer;
 using System.Diagnostics;
 
-namespace Engine;
+namespace ToastEngine;
 
 public class Application : IDisposable
 {

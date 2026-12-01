@@ -1,4 +1,4 @@
-﻿namespace Engine.Events;
+﻿namespace ToastEngine;
 
 public class WindowResizeEvent(uint width, uint height) : Event
 {

@@ -2,7 +2,7 @@
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace Engine;
+namespace ToastEngine;
 
 public readonly record struct ConnectionId(ulong Value);
 

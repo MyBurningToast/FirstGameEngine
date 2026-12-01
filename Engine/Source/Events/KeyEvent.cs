@@ -1,4 +1,4 @@
-﻿namespace Engine.Events;
+﻿namespace ToastEngine;
 
 public abstract class KeyEvent(int keyCode) : Event
 {

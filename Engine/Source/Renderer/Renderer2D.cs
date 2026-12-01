@@ -3,7 +3,7 @@ using Brutal.Numerics;
 using Brutal.VulkanApi;
 using Brutal.VulkanApi.Abstractions;
 
-namespace Engine.Renderer;
+namespace ToastEngine;
 
 /// <summary>
 /// Batched quad renderer

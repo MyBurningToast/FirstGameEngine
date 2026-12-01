@@ -1,7 +1,7 @@
 ﻿using Brutal.Numerics;
 using System.Runtime.InteropServices;
 
-namespace Engine.Renderer;
+namespace ToastEngine;
 
 [StructLayout(LayoutKind.Sequential)]
 internal struct PushConstants

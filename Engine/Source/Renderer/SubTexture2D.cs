@@ -1,6 +1,6 @@
 ﻿using Brutal.Numerics;
 
-namespace Engine.Renderer;
+namespace ToastEngine;
 
 /// <summary>One sprite from a sheet</summary>
 public sealed class SubTexture2D

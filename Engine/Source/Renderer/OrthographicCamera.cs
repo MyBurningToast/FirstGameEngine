@@ -1,6 +1,6 @@
 ﻿using Brutal.Numerics;
 
-namespace Engine.Renderer;
+namespace ToastEngine;
 
 public sealed class OrthographicCamera
 {

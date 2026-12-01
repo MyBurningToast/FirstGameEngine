@@ -1,7 +1,7 @@
 ﻿using Brutal.GlfwApi;
 using Brutal.Numerics;
 
-namespace Engine;
+namespace ToastEngine;
 
 public static class Input
 {

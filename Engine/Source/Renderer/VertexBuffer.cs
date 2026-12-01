@@ -1,7 +1,7 @@
 ﻿using Brutal;
 using Brutal.VulkanApi;
 
-namespace Engine.Renderer;
+namespace ToastEngine;
 
 public sealed class VertexBuffer : IDisposable
 {

@@ -1,8 +1,6 @@
 ﻿using Brutal.ImGuiApi;
 using Brutal.Numerics;
-using Engine;
-using Engine.Events;
-using Engine.Renderer;
+using ToastEngine;
 
 /// <summary>Tiling, tint, transparency and sprite sheets</summary>
 public class TexturesTest : TestScene

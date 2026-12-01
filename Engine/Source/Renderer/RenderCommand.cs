@@ -1,7 +1,7 @@
 ﻿using Brutal.Numerics;
 using Brutal.VulkanApi;
 
-namespace Engine.Renderer;
+namespace ToastEngine;
 
 /// <summary>
 /// Thin layer over the command buffer

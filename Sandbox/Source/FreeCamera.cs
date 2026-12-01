@@ -1,7 +1,5 @@
 ﻿using Brutal.Numerics;
-using Engine;
-using Engine.Events;
-using Engine.Renderer;
+using ToastEngine;
 
 public class FreeCamera
 {

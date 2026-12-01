@@ -1,4 +1,4 @@
-﻿namespace Engine;
+﻿namespace ToastEngine;
 
 /// <summary>Frame timing. Application updates this once per drawn frame</summary>
 public static class Time

@@ -3,7 +3,7 @@ using Brutal.Strings;
 using Brutal.VulkanApi;
 using Brutal.VulkanApi.Abstractions;
 
-namespace Engine.Renderer;
+namespace ToastEngine;
 
 public sealed unsafe class Shader : IDisposable
 {

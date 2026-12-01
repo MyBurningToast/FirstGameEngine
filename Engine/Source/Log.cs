@@ -1,6 +1,6 @@
 ﻿using System.Runtime.CompilerServices;
 
-namespace Engine;
+namespace ToastEngine;
 
 public enum LogLevel
 {

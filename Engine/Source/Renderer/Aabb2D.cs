@@ -1,6 +1,6 @@
 ﻿using Brutal.Numerics;
 
-namespace Engine.Renderer;
+namespace ToastEngine;
 
 /// <summary>Axis-aligned bounding box in world space</summary>
 public readonly record struct Aabb2D(float2 Min, float2 Max)

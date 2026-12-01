@@ -1,4 +1,4 @@
-﻿namespace Engine.Events;
+﻿namespace ToastEngine;
 
 public class MouseMovedEvent(float x, float y) : Event
 {
