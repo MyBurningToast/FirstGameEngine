@@ -301,7 +301,8 @@ public sealed unsafe class Texture2D
     public static void Unload(Texture2D texture)
     {
         Application.Instance.Renderer.Device.WaitIdle();
-        _cache.Remove(texture._cachePath);
+        if (texture._cachePath != null) // textures from Create have no path
+            _cache.Remove(texture._cachePath);
         texture.Destroy();
     }
 

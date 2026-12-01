@@ -1,14 +1,14 @@
 ﻿using Engine;
 
-var options = LaunchOptions.Parse(args);
-using var app = new Sandbox(options);
+using var app = new Sandbox();
 app.Run();
 
 public class Sandbox : Application
 {
     const bool VSYNC = false;
-    public Sandbox(LaunchOptions options) : base(VSYNC, new($"App ({options.Mode})", 720, 500))
+
+    public Sandbox() : base(VSYNC, new("Sandbox", 1280, 720))
     {
-        PushLayer(new Game(options));
+        PushLayer(new TestRunner(new QuadsTest(), new TexturesTest(), new CameraTest(), new InputTest()));
     }
 }
