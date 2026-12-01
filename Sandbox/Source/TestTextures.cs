@@ -70,8 +70,8 @@ public static class TestTextures // Textures made in code
                         var glyphY = y - glyphOffset;
                         var onGlyph = glyphX is >= 0 and < 8 && glyphY is >= 0 and < 8 && _glyphF[glyphY][glyphX] == 'X';
 
-                        if (onBorder) SetPixel(pixels, width, cellX * cellSize + x, cellY * cellSize + y, 30, 30, 30, 255);
-                        else if (onGlyph) SetPixel(pixels, width, cellX * cellSize + x, cellY * cellSize + y, 20, 20, 20, 255);
+                        if (onBorder) SetPixel(pixels, width, cellX * cellSize + x, cellY * cellSize + y, 255, 255, 255, 255);
+                        else if (onGlyph) SetPixel(pixels, width, cellX * cellSize + x, cellY * cellSize + y, 0, 0, 0, 255);
                         else SetPixel(pixels, width, cellX * cellSize + x, cellY * cellSize + y, r, g, b, 255);
                     }
                 }
