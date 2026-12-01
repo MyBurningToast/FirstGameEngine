@@ -51,6 +51,33 @@ public sealed class OrthographicCamera
         RecalculateViewMatrix();
     }
 
+
+    /// <summary>Converts a pixel position to a world position</summary>
+    /// <param name="screenSize">Size in pixels of the area the camera draws into</param>
+    public float2 ScreenToWorld(float2 pixel, float2 screenSize)
+    {
+        // 0 to 1 across the screen. y is flipped because pixels count down and the world counts up
+        var u = pixel.X / screenSize.X;
+        var v = 1f - pixel.Y / screenSize.Y;
+
+        // the same rectangle the projection was built from, in the cameras own space
+        var local = new float2(_left + u * (_right - _left), _bottom + v * (_top - _bottom));
+
+        // the camera is rotated first and then moved, so do the same to the point
+        var (sin, cos) = float.SinCos(float.DegreesToRadians(_rotation));
+        return new float2(
+            _position.X + local.X * cos - local.Y * sin,
+            _position.Y + local.X * sin + local.Y * cos
+        );
+    }
+
+    /// <summary>Converts a window pixel position to a world position</summary>
+    public float2 ScreenToWorld(float2 pixel)
+    {
+        var window = Application.Instance.Window;
+        return ScreenToWorld(pixel, new float2(window.Width, window.Height));
+    }
+
     private void RecalculateViewMatrix()
     {
         // the view matrix moves the world opposite to the cameras pos and rotation (row vector order)
@@ -75,4 +102,3 @@ public sealed class OrthographicCamera
         VisibleAabb = Aabb2D.FromCenter(center, extents);
     }
 }
-

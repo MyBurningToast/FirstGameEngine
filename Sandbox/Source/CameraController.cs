@@ -21,7 +21,7 @@ public class CameraController
     } = 5f;
 
     private float2 _position;
-    private float _deadzoneRadius = 1.5f;
+    private float _deadzoneRadius = 0f;
 
     public CameraController(float aspectRatio)
     {
