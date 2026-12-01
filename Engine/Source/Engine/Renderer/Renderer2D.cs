@@ -95,7 +95,7 @@ public static class Renderer2D
     {
         Application.Instance.Renderer.Device.WaitIdle();
 
-        _whiteTexture.Dispose();
+        _whiteTexture.Destroy();
         _indexBuffer.Dispose();
         _vertexBuffer.Dispose();
         _pipeline.Dispose();
@@ -168,6 +168,9 @@ public static class Renderer2D
 
     private static void Draw(float3 position, float2 size, float rotation, Texture2D texture, float2 uvMin, float2 uvMax, float4 color)
     {
+        if (texture.Destroyed)
+            throw new InvalidOperationException("Tried to draw with a texture that was already freed");
+
         // View frustum culling
         if (!IsVisible(Aabb2D.ForQuad(new float2(position.X, position.Y), size, rotation)))
         {

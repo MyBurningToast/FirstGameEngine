@@ -107,6 +107,7 @@ public class Application : IDisposable
         _layerStack.Clear();
         Network.Dispose();
         Renderer2D.Shutdown();
+        Texture2D.DestroyAll();
         Texture2D.ReleaseSharedResources();
         Renderer.Dispose();
         _window.Dispose();

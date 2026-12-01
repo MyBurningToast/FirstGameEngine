@@ -5,7 +5,7 @@ using Brutal.VulkanApi.Abstractions;
 
 namespace Engine.Renderer;
 
-public sealed unsafe class Texture2D : IDisposable
+public sealed unsafe class Texture2D
 {
     private const int MAX_TEXTURES = 256;
 
@@ -16,6 +16,11 @@ public sealed unsafe class Texture2D : IDisposable
     internal static DescriptorSetLayoutEx DescriptorSetLayout => _setLayout ??= CreateSetLayout();
     private static DescriptorSetLayoutEx? _setLayout;
     private static DescriptorPoolEx? _pool;
+    private static readonly List<Texture2D> _live = []; // every texture that has not been destroyed yet
+    private static readonly Dictionary<string, Texture2D> _cache = []; // full path -> texture
+
+    internal bool Destroyed { get; private set; }
+    private string _cachePath;
 
     private readonly DeviceEx _device;
     private readonly ImageEx _image;
@@ -35,9 +40,16 @@ public sealed unsafe class Texture2D : IDisposable
         DescriptorSet = descriptorSet;
     }
 
-    /// <summary>Loads an image file. (0, 0) in texture coordinates is the top left of the image.</summary>
+    /// <summary>
+    /// Loads an image file. (0, 0) in texture coordinates is the top left of the image.
+    /// <para>Loading the same path again returns the same texture. Textures are automaticly freed at shutdown, to free it earlier use <see cref="Unload(string)"/></para>
+    /// </summary>
     public static Texture2D Load(string path)
     {
+        var fullPath = Path.GetFullPath(path);
+        if (_cache.TryGetValue(fullPath, out var cached))
+            return cached;
+
         if (!File.Exists(path))
             throw new FileNotFoundException($"Texture not found: {Path.GetFullPath(path)}", path);
 
@@ -48,7 +60,10 @@ public sealed unsafe class Texture2D : IDisposable
             throw new InvalidOperationException($"Could not load texture '{path}': {reason}");
         }
 
-        return Create(image.Width, image.Height, image.AsSpan(), Path.GetFileName(path));
+        var texture = Create(image.Width, image.Height, image.AsSpan(), Path.GetFileName(path));
+        texture._cachePath = fullPath;
+        _cache.Add(fullPath, texture);
+        return texture;
     }
 
     /// <summary>Creates a texture from tightly packed 8-bit RGBA pixels</summary>
@@ -124,7 +139,9 @@ public sealed unsafe class Texture2D : IDisposable
         );
 
         Log.Core.Trace($"Texture '{name}' created ({width}x{height})");
-        return new Texture2D(width, height, name, image, view, sampler, descriptorSet);
+        var texture = new Texture2D(width, height, name, image, view, sampler, descriptorSet);
+        _live.Add(texture);
+        return texture;
     }
 
     // Copies the pixels through a staging buffer and leaves the image ready to be sampled by fragment shaders
@@ -260,6 +277,34 @@ public sealed unsafe class Texture2D : IDisposable
         );
     }
 
+    // frees every texture still alive, call after the layers are gone and before ReleaseSharedResources
+    internal static void DestroyAll()
+    {
+        foreach (var texture in _live.ToArray())
+            texture.Destroy();
+        _cache.Clear();
+    }
+
+    /// <summary>Frees a texture from <see cref="Load"/>. Will stall the gpu</summary>
+    public static void Unload(string path) // TODO: make non blocking
+    {
+        var fullPath = Path.GetFullPath(path);
+        if (!_cache.TryGetValue(fullPath, out var texture))
+        {
+            Log.Core.Error($"Texture '{fullPath}' is not loaded");
+            return;
+        }
+        Unload(texture);
+    }
+
+    /// <inheritdoc cref="Unload(string)"/>
+    public static void Unload(Texture2D texture)
+    {
+        Application.Instance.Renderer.Device.WaitIdle();
+        _cache.Remove(texture._cachePath);
+        texture.Destroy();
+    }
+
     // Destroys the shared layout and pool
     internal static void ReleaseSharedResources()
     {
@@ -270,8 +315,16 @@ public sealed unsafe class Texture2D : IDisposable
         _pool = null;
         _setLayout = null;
     }
-    public void Dispose()
+
+    internal void Destroy()
     {
+        if (!_live.Remove(this))
+        {
+            Log.Core.Error($"Texture '{_name}' was already destroyed");
+            return;
+        }
+
+        Destroyed = true;
         _device.FreeDescriptorSets(_pool!, [DescriptorSet]);
         _device.DestroySampler(_sampler, null);
         _view.Dispose();

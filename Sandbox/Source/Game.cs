@@ -43,12 +43,6 @@ public class Game : Layer
         }
     }
 
-    public override void OnDetach()
-    {
-        _checkerboardTexture.Dispose();
-        _playerTexture.Dispose();
-    }
-
     public override void OnEvent(Event e)
     {
         _cameraController.OnEvent(e);
