@@ -117,15 +117,16 @@ public sealed unsafe class Texture2D
         var view = image.CreateImageView(VkImageViewType._2D, image.GetFullRange(VkImageAspectFlags.ColorBit), null);
 
         var sampler = device.CreateSampler(
-            new VkSamplerCreateInfo
+            new VkSamplerCreateInfo // TODO: add texture filter configurable settings. these are good defaults for pixle art game
             {
                 MagFilter = VkFilter.Nearest,
-                MinFilter = VkFilter.Linear,
+                MinFilter = VkFilter.Nearest,
                 MipmapMode = VkSamplerMipmapMode.Nearest,
-                AddressModeU = VkSamplerAddressMode.Repeat,
-                AddressModeV = VkSamplerAddressMode.Repeat,
-                AddressModeW = VkSamplerAddressMode.Repeat,
-                MaxLod = 1f,
+                AddressModeU = VkSamplerAddressMode.ClampToEdge, // TODO: this breaks tiling factor > 1
+                AddressModeV = VkSamplerAddressMode.ClampToEdge,
+                AddressModeW = VkSamplerAddressMode.ClampToEdge,
+                MinLod = 0f, // restict sampling to the original texture
+                MaxLod = 0f,
                 MaxAnisotropy = 1f,
             },
             null
