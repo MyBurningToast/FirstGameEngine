@@ -28,8 +28,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <None Include="Legal\NOTICE.txt" Link="NOTICE.txt" CopyToOutputDirectory="PreserveNewest" />
-        <None Include="Legal\BRUTAL-LICENSE.txt" Link="BRUTAL-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+		<None Include="Legal\**\*" Link="%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
 </Project>
