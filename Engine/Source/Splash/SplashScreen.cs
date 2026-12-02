@@ -34,12 +34,23 @@ internal sealed class SplashScreen
     private float4 _previousClearColor;
     private float _elapsed;
 
+    private const bool SKIP_SPLASH_SCREEN_IN_DEBUG_BUILDS = true;
+
     public SplashScreen(SplashProps? props)
     {
         _props = props ?? new SplashProps();
         _fadeIn = MathF.Max(0f, _props.FadeInSeconds);
         _hold = MathF.Max(MIN_HOLD_SECONDS, _props.HoldSeconds);
         _fadeOut = MathF.Max(0f, _props.FadeOutSeconds);
+
+#if DEBUG
+        if (SKIP_SPLASH_SCREEN_IN_DEBUG_BUILDS)
+        {
+            _fadeIn = 0f;
+            _hold = 0f;
+            _fadeOut = 0f;
+        }
+#endif
     }
 
     public void Begin()
